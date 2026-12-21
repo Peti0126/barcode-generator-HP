@@ -385,7 +385,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP DFQ Generator 2026 <span class="badge">DC4 / SI • BabtecQ Ready</span></h1>
+      <h1>HP DFQ Generator 2026 <span class="badge">v2 • DC4 / SI • BabtecQ Ready</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Valódi DC4/SI .DFQ generálás</div>
     </div>
     <div class="header-right">
@@ -401,7 +401,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".dfq,.dfd,.pdf,.txt" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt</div>
-    <div class="dz-sub" data-i18n="dzSub">Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint (DC4 / SI + K0009/0)</div>
+    <div class="dz-sub" data-i18n="dzSub">Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint (Win-1252, DC4 / SI + K0009/0)</div>
   </div>
 
   <div class="controls">
@@ -485,7 +485,7 @@
       subtitle: '1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Valódi DC4/SI .DFQ generálás',
       devCredit: 'Fejlesztő: Horváth Péter © 2026',
       dzTitle: 'Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt',
-      dzSub: 'Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint (DC4 / SI + K0009/0)',
+      dzSub: 'Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint (Win-1252, DC4 / SI + K0009/0)',
       lblProfile: 'Sablon:',
       fmtMulti: 'Többsoros (.DFQ szabvány)',
       fmtSingle: 'Egysoros (szóközös .DFQ)',
@@ -504,7 +504,7 @@
       subtitle: '1. DFQ / PDF / TXT einlesen • 2. Erforderliche K-Felder & Merkmale • 3. Echte DC4/SI .DFQ erstellen',
       devCredit: 'Entwickler: Péter Horváth © 2026',
       dzTitle: 'Hier klicken oder .DFQ, .TXT oder .PDF Messdatei hineinziehen',
-      dzSub: 'Kompatibel mit BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-Feld-Struktur (DC4 / SI + K0009/0)',
+      dzSub: 'Kompatibel mit BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-Feld-Struktur (Win-1252, DC4 / SI + K0009/0)',
       lblProfile: 'Vorlage:',
       fmtMulti: 'Mehrzeilig (.DFQ Standard)',
       fmtSingle: 'Einzeilig (Leerzeichen .DFQ)',
@@ -523,7 +523,7 @@
       subtitle: '1. Drop DFQ / PDF / TXT • 2. Required K-Fields & Characteristics • 3. Real DC4/SI .DFQ Generation',
       devCredit: 'Developer: Péter Horváth © 2026',
       dzTitle: 'Click here or drag & drop a .DFQ, .TXT, or .PDF file',
-      dzSub: 'Built to match your working BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-field format (DC4 / SI + K0009/0)',
+      dzSub: 'Built to match your working BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-field format (Win-1252, DC4 / SI + K0009/0)',
       lblProfile: 'Template:',
       fmtMulti: 'Multi-line (.DFQ standard)',
       fmtSingle: 'Single-line (space-separated .DFQ)',
@@ -606,12 +606,12 @@
   function saveHeader() {
     const obj = {};
     headerIds.forEach(id => obj[id] = document.getElementById(id).value);
-    localStorage.setItem('hp_dfq_header_v2', JSON.stringify(obj));
+    localStorage.setItem('hp_dfq_header_v3', JSON.stringify(obj));
   }
 
   function loadHeader() {
     try {
-      const saved = JSON.parse(localStorage.getItem('hp_dfq_header_v2') || '{}');
+      const saved = JSON.parse(localStorage.getItem('hp_dfq_header_v3') || '{}');
       headerIds.forEach(id => {
         if (saved[id] !== undefined) document.getElementById(id).value = saved[id];
       });
@@ -646,6 +646,7 @@
     if (k1001) tokens.push(`K1001 ${k1001}`);
     if (k1002) tokens.push(`K1002 ${k1002}`);
     if (k1003) tokens.push(`K1003 ${k1003}`);
+    tokens.push(`K1004 `);
     if (k1053) tokens.push(`K1053 ${k1053}`);
     if (activeProfile === 'werth') {
       if (k1081) tokens.push(`K1082 ${k1081}`);
@@ -653,11 +654,21 @@
       if (k1081) tokens.push(`K1081 ${k1081}`);
     }
     if (k1202) tokens.push(`K1202 ${k1202}`);
+    tokens.push(`K1301 1`);
     if (k1802) tokens.push(`K1802 ${k1802}`);
-    if (k2415) tokens.push(`K2415 ${k2415}`);
+    tokens.push(`K1900 `);
 
+    // Működő Ventilelement / BabtecQ fejléc K-mezők
     tokens.push(`K2004/0 0`);
+    tokens.push(`K2005/0 4`);
+    tokens.push(`K2006/0 0`);
+    tokens.push(`K2008/0 0`);
+    tokens.push(`K2011/0 1`);
     tokens.push(`K2022/0 ${dec}`);
+    tokens.push(`K2404/0 0.0001`);
+    if (k2415) tokens.push(`K2415 ${k2415}`);
+    tokens.push(`K8500/0 5`);
+    tokens.push(`K8501/0 0`);
 
     rows.forEach((r, idx) => {
       const n = idx + 1;
@@ -670,6 +681,7 @@
       if (r.k2003) tokens.push(`K2003/${n} ${r.k2003}`);
       tokens.push(`K2009/${n} 200`);
       tokens.push(`K2022/${n} ${dec}`);
+      tokens.push(`K2080/${n} 0`);
       if (!isNaN(nom)) tokens.push(`K2101/${n} ${fmt(nom)}`);
       if (!isNaN(usg)) tokens.push(`K2110/${n} ${fmt(usg)}`);
       if (!isNaN(osg)) tokens.push(`K2111/${n} ${fmt(osg)}`);
@@ -680,16 +692,16 @@
       if (r.unit) tokens.push(`K2142/${n} ${r.unit}`);
     });
 
-    // Valódi DC4 (\x14) és SI (\x0f) mérési érték sor (minden esetben bekerül!)
+    // Valódi DC4 (\x14) és SI (\x0f) mérési érték sor — dupla 0 NÉLKÜL, 9 jegyű FA-számmal!
     const DC4 = String.fromCharCode(0x14);
     const SI  = String.fromCharCode(0x0f);
     const vals = rows.map(r => (r.val !== '' && r.val !== undefined) ? fmt(r.val) : fmt(r.nom || 0));
-    const faTag = k1053 ? `#${k1053}` : '';
+    const faPadded = k1053 ? '#' + k1053.replace(/^#/, '').padStart(9, '0') : '';
     const measLine = vals.map((v, i) =>
       i === 0
-        ? `${v}${DC4}0${DC4}${k0004}${DC4}${DC4}${faTag}`
+        ? `${v}${DC4}0${DC4}${k0004}${DC4}${DC4}${faPadded}`
         : `${v}${DC4}0`
-    ).join(SI) + DC4 + '0';
+    ).join(SI);
     tokens.push(measLine);
 
     if (k0007) tokens.push(`K0007/0 ${k0007}`);
@@ -705,7 +717,6 @@
   function updatePreview() {
     document.getElementById('itemCountBadge').textContent = `${rows.length} ${currentLang === 'de' ? 'Merkmale' : (currentLang === 'en' ? 'items' : 'tétel')}`;
     const raw = buildDfqText();
-    // Az előnézetben láthatóvá tesszük a DC4 és SI karaktereket!
     const visible = raw
       .replace(/\x14/g, '[DC4]')
       .replace(/\x0f/g, '[SI]');
@@ -879,7 +890,9 @@
       renderTable();
       showToast(t('toastLoaded', { n: rows.length }));
     } else {
-      const txt = await file.text();
+      // Windows-1252 dekódolás, hogy a magyar/német ékezetek ne sérüljenek!
+      const buf = await file.arrayBuffer();
+      const txt = new TextDecoder('windows-1252').decode(buf);
       parseDfqText(txt);
     }
   }
