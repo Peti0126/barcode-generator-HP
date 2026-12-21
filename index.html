@@ -1,893 +1,1911 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HP DFQ Generator 2026</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HP Metrology Suite 2026</title>
+  
+  <!-- PDF.js motor Calypso PDF jegyzőkönyvekhez -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+
+  <!-- SheetJS az Excel (.xlsx) exportáláshoz -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
   <style>
     :root {
-      --bg: #f1f5f9;
-      --panel: #ffffff;
-      --panel-hover: #f8fafc;
-      --input-bg: #f8fafc;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --surface: #ffffff;
       --border: #cbd5e1;
       --text: #0f172a;
-      --muted: #64748b;
-      --accent: #0284c7;
-      --accent-hover: #0369a1;
-      --accent-soft: #e0f2fe;
-      --green: #16a34a;
-      --green-hover: #15803d;
-      --green-soft: #dcfce7;
-      --rose: #e11d48;
-      --rose-soft: #ffe4e6;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
+      --text-muted: #64748b;
+      --radius: 8px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: auto !important;
+      -moz-user-select: auto !important;
+      -ms-user-select: auto !important;
+      user-select: auto !important;
+    }
+
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
       padding: 20px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
 
-    .container { max-width: 1640px; width: 100%; margin: 0 auto; flex: 1; }
+    .container { max-width: 1450px; margin: 0 auto; }
 
     header {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: var(--surface);
+      border-radius: var(--radius);
       padding: 16px 22px;
+      margin-bottom: 20px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 15px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
 
-    .brand-block h1 {
-      font-size: 1.38rem;
-      font-weight: 700;
-      color: var(--text);
+    .app-title h1 { font-size: 22px; font-weight: 700; color: #0f172a; }
+    .app-title p { color: var(--text-muted); font-size: 13px; margin-top: 3px; }
+
+    .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .brand-block h1 span.badge {
-      font-size: 0.72rem;
-      background: var(--green-soft);
-      color: var(--green);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .brand-block .subtitle { font-size: 0.83rem; color: var(--muted); margin-top: 2px; }
 
-    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-
-    .lang-switch {
+    .lang-switcher {
       display: inline-flex;
-      align-items: center;
-      background: #f8fafc;
+      background: #f1f5f9;
       border: 1px solid var(--border);
-      border-radius: 999px;
+      border-radius: 20px;
       padding: 3px;
-      gap: 2px;
+      gap: 3px;
     }
     .lang-btn {
-      background: transparent;
-      color: var(--text);
       border: none;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
       font-weight: 700;
+      color: #475569;
+      border-radius: 16px;
       cursor: pointer;
       transition: 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
-    .lang-btn small { font-size: 0.64rem; opacity: 0.75; font-weight: 600; }
-    .lang-btn:hover { background: #e2e8f0; }
-    .lang-btn.active { background: var(--accent); color: #ffffff; }
-    .lang-btn.active small { opacity: 0.95; }
+    .lang-btn:hover { color: var(--primary); }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
 
-    .dev-credit { font-size: 0.82rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
-
-    .dropzone {
-      border: 1.5px dashed #38bdf8;
-      background: #f0f9ff;
-      border-radius: 12px;
-      padding: 24px 20px;
+    .upload-box {
+      background: #eff6ff;
+      border: 2px dashed #93c5fd;
+      border-radius: var(--radius);
+      padding: 28px;
       text-align: center;
       cursor: pointer;
+      margin-bottom: 20px;
       transition: 0.2s ease;
-      margin-bottom: 18px;
+      position: relative;
     }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: #e0f2fe; }
-    .dropzone .dz-title { color: var(--accent); font-size: 1.02rem; font-weight: 700; }
-    .dropzone .dz-sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .upload-box:hover { background: #dbeafe; border-color: var(--primary); }
+    .upload-box h3 { font-size: 16px; color: var(--primary); margin-bottom: 5px; }
+    .upload-box p { font-size: 13px; color: var(--text-muted); }
 
-    .controls {
+    .tabs-nav {
       display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
       flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--panel);
-      padding: 12px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
     }
-    .control-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-    .profile-pill {
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: #cbd5e1; }
+    .tab-btn.active { background: var(--primary); color: #ffffff; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block !important; }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: var(--success-hover); }
+    .btn-dfq { background: #0ea5e9; color: #fff; }
+    .btn-dfq:hover { background: #0284c7; }
+    .btn-txt { background: #475569; color: #fff; }
+    .btn-txt:hover { background: #334155; }
+    .btn-edit-hdr { background: #6366f1; color: #fff; }
+    .btn-edit-hdr:hover { background: #4f46e5; }
+    .btn-warning { background: #f59e0b; color: #fff; }
+    .btn-warning:hover { background: #d97706; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-secondary { background: #64748b; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .checkbox-pill:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .checkbox-pill input { cursor: pointer; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-bar input[type="text"], .filter-bar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    details.error-accordion, details.prod-accordion {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    details.error-accordion summary, details.prod-accordion summary {
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.error-accordion summary { background: #fef3c7; color: #78350f; border-bottom: 1px solid transparent; }
+    details.error-accordion[open] summary { border-bottom-color: #fcd34d; }
+
+    details.prod-accordion summary { background: #f8fafc; color: #1e293b; border-bottom: 1px solid transparent; }
+    details.prod-accordion summary:hover { background: #f1f5f9; }
+    details.prod-accordion[open] summary { border-bottom-color: var(--border); }
+
+    .prod-accordion-content { padding: 16px; }
+
+    .nest-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .nest-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 2px solid var(--border);
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .nest-card.ok { border-color: var(--success); background: #f0fdf4; }
+    .nest-card.nok { border-color: var(--danger); background: #fef2f2; }
+    .nest-card-title { font-size: 16px; font-weight: 800; }
+    .nest-card-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nest-card.ok .nest-card-badge { background: #bbf7d0; color: #166534; }
+    .nest-card.nok .nest-card-badge { background: #fecaca; color: #991b1b; }
+
+    .delta-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .delta-card {
+      background: #fff;
+      border-left: 5px solid var(--danger);
+      border-radius: 6px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .file-row {
       background: #f8fafc;
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .profile-pill:hover { border-color: var(--accent); color: var(--accent); }
-    .profile-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-    button.btn {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    button.btn:hover { background: var(--accent-hover); }
-    button.xml-btn { background: var(--green); font-size: 0.88rem; padding: 8px 16px; }
-    button.xml-btn:hover { background: var(--green-hover); }
-    button.secondary { background: #ffffff; border: 1px solid var(--border); color: var(--text); }
-    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    button.danger {
-      background: var(--rose-soft);
-      color: var(--rose);
-      border: 1px solid #fecdd3;
-      padding: 4px 8px;
-      font-size: 0.78rem;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    button.danger:hover { background: var(--rose); color: #ffffff; }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-    .card-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--text);
+      border-radius: 6px;
+      padding: 12px 16px;
       margin-bottom: 12px;
+    }
+    .file-row-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .k-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 11px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.71rem;
-      color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 4px;
-    }
-    .field input, .field select {
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 8px;
-      border-radius: 5px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); background: #ffffff; }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td {
-      padding: 7px 9px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
-      vertical-align: middle;
+    .alert-box {
+      padding: 16px 20px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
     }
-    th {
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      background: #f1f5f9;
-    }
-    tr:hover { background: var(--panel-hover); }
-    tr.dragging { opacity: 0.45; background: #e0f2fe !important; }
-    tr.drag-over-top { box-shadow: inset 0 3px 0 0 var(--accent); }
-    tr.drag-over-bottom { box-shadow: inset 0 -3px 0 0 var(--accent); }
+    .alert-box.warning { background: #fffbeb; border-left: 5px solid var(--warning); color: #92400e; }
+    .alert-box.success { background: #ecfdf5; border-left: 5px solid var(--success); color: #065f46; }
 
-    .drag-handle { cursor: grab; color: #94a3b8; font-weight: 700; padding: 2px 5px; border-radius: 4px; user-select: none; }
-    .drag-handle:hover { background: #e2e8f0; color: var(--accent); }
-
-    .cell-input {
-      background: var(--input-bg);
-      border: 1px solid #e2e8f0;
-      color: var(--text);
-      padding: 4px 6px;
-      border-radius: 4px;
-      font-size: 0.83rem;
-      font-family: inherit;
-    }
-    .cell-input:focus { outline: none; border-color: var(--accent); background: #ffffff; }
-    .w-xs { width: 52px; text-align: center; }
-    .w-sm { width: 72px; text-align: center; font-family: Consolas, monospace; }
-    .w-num { width: 92px; text-align: right; font-family: Consolas, monospace; }
-
-    .status-ok { display: inline-block; background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; }
-    .status-nok { display: inline-block; background: var(--rose-soft); color: var(--rose); font-weight: 700; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; }
-
-    details.preview-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
-      margin-top: 16px;
-    }
-    pre#dfqPreview {
-      margin-top: 10px;
+    pre.preview-code {
       background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
+      color: #f8fafc;
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
       font-family: Consolas, monospace;
-      font-size: 0.78rem;
-      max-height: 360px;
-      overflow: auto;
+      font-size: 12px;
+      max-height: 380px;
       white-space: pre;
+      margin-top: 12px;
+      display: none;
+      border: 1px solid #334155;
     }
 
-    footer.site-footer {
-      max-width: 1640px;
-      width: 100%;
-      margin: 28px auto 6px auto;
-      padding-top: 14px;
-      border-top: 1px solid #cbd5e1;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .toast {
+    .modal-backdrop {
+      display: none;
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
-      color: #ffffff;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: 0.2s;
-      pointer-events: none;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.6);
       z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-backdrop.active { display: flex; }
+    .modal-window {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 { font-size: 17px; }
+
+    .calypso-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #334155; }
+    .form-group input, .form-group select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .form-group input.missing {
+      border: 2px solid var(--danger) !important;
+      background: #fef2f2 !important;
+    }
+
+    .edit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .edit-table th, .edit-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .edit-table th { background: #f8fafc; }
+    .edit-table input[type="number"], .edit-table input[type="text"] {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; vertical-align: middle; }
+    th { background: #f1f5f9; font-weight: 700; position: sticky; top: 0; }
+    .megn-col {
+      background: #f8fafc;
+      font-weight: bold;
+      min-width: 110px;
+      text-align: left;
+      padding-left: 10px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    .tol-col {
+      background: #f8fafc;
+      font-size: 12px;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableSetterSheet, #printableSetterSheet * { visibility: visible; }
+      #printableSetterSheet { position: absolute; left: 0; top: 0; width: 100%; display: block !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
-<body>
-<div class="container">
-  <header>
-    <div class="brand-block">
-      <h1>HP DFQ Generator 2026 <span class="badge">v8 • Auto FA + Fájlnév</span></h1>
-      <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Egyszeri K1053 FA-szám (auto #000...) • 3. Valódi DC4/SI .DFQ letöltés</div>
-    </div>
-    <div class="header-right">
-      <div class="lang-switch" role="group" aria-label="Language switcher">
-        <button type="button" class="lang-btn active" data-lang="hu">HU <small>HU</small></button>
-        <button type="button" class="lang-btn" data-lang="de">DE <small>DE</small></button>
-        <button type="button" class="lang-btn" data-lang="en">EN <small>GB</small></button>
+<body oncontextmenu="return false;">
+
+  <div class="container">
+    
+    <header class="no-print">
+      <div class="app-title">
+        <h1>HP Metrology Suite 2026</h1>
+        <p id="appSubtitle">1. Ellenőrzés &bull; 2. Gyártói Gyorsnézet &bull; 3. Excel Táblázat</p>
       </div>
-      <div class="dev-credit" data-i18n="devCredit">Fejlesztő: Horváth Péter © 2026</div>
-    </div>
-  </header>
+      <div class="header-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" id="lang-hu" onclick="changeLanguage('hu')">HU 🇭🇺</button>
+          <button class="lang-btn" id="lang-de" onclick="changeLanguage('de')">DE 🇩🇪</button>
+          <button class="lang-btn" id="lang-en" onclick="changeLanguage('en')">EN 🇬🇧</button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); text-align: right;">
+          <strong>Fejlesztő:</strong> Horváth Péter &copy; 2026
+        </div>
+      </div>
+    </header>
 
-  <div class="dropzone" id="dropzone">
-    <input type="file" id="fileInput" accept=".dfq,.dfd,.pdf,.txt" hidden />
-    <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt</div>
-    <div class="dz-sub" data-i18n="dzSub">A K1053 FA-számot elég egyszer beírni — a mérési sorban automatikusan 9 jegyű #00... formátumban frissül</div>
+    <div class="upload-box no-print" id="uploadDropZone">
+      <input type="file" id="fileSelector" multiple accept=".txt,.pdf,.dfq" style="display: none;">
+      <h3 id="txtDropTitle">Kattints ide vagy húzd be a mérési TXT, Zeiss CALYPSO PDF vagy kész DFQ fájlokat</h3>
+      <p id="txtDropSub">Hardver-azonosított DFQ generálás, 5 mp-es időeltolás, közvetlen DFQ és PDF feldolgozás</p>
+    </div>
+
+    <!-- FÜLEK -->
+    <div class="tabs-nav no-print">
+      <button class="tab-btn active" id="btnTabValidator" type="button">🔍 1. Jegyzőkönyv Ellenőrző</button>
+      <button class="tab-btn" id="btnTabProduction" type="button" style="background: #fef3c7; color: #78350f;">🏭 2. Gyártói Nézet</button>
+      <button class="tab-btn" id="btnTabExcel" type="button">📑 3. Excel Táblázat</button>
+    </div>
+
+    <!-- 1. TAB: JEGYZŐKÖNYV ELLENŐRZŐ -->
+    <div id="tab-validator" class="tab-pane active">
+      <div id="validatorOverview">
+        <div class="alert-box warning" id="emptyValidatorMsg">Kérlek tölts fel mérési jegyzőkönyveket (.pdf, .txt vagy .dfq) az ellenőrzéshez!</div>
+      </div>
+      
+      <div id="validatorActions" class="action-bar" style="display: none;">
+        <button class="btn btn-dfq" id="btnDownloadAllDfq" type="button">📊 Összes DFQ Letöltése (.ZIP)</button>
+        <button class="btn btn-primary" id="btnDownloadAllTxt" type="button">📦 Összes TXT Letöltése (.ZIP)</button>
+      </div>
+      
+      <div id="validatorFilesList"></div>
+    </div>
+
+    <!-- 2. TAB: GYÁRTÓI NÉZET -->
+    <div id="tab-production" class="tab-pane">
+      <div class="card no-print" style="background: #fff; padding: 14px 20px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h3 style="font-size: 16px; color: #78350f;" id="prodHeaderTitle">🏭 Gyártásközi Állapot & Gépbeállítói Gyorslista</h3>
+          <p style="font-size: 13px; color: var(--text-muted);" id="prodHeaderSub">Azonnali hőtérkép, beállítói delta korrekciók és fészek-státusz gyorsnézet.</p>
+        </div>
+        <button class="btn btn-warning" onclick="printSetterWorksheet()" type="button" id="btnPrintSetterSheet" style="font-size: 13px; padding: 8px 14px;">
+          🖨️ Gépbeállítói Munkalap Nyomtatása
+        </button>
+      </div>
+
+      <details class="prod-accordion" id="accProdHeatmap" open>
+        <summary>
+          <span id="titleProdHeatmap">📊 1. Gyártási Hőtérkép: <span style="color:var(--success)">■ Tűrésen belül</span> | <span style="color:var(--warning)">■ Határon táncol (Cpk figy.)</span> | <span style="color:var(--danger)">■ Tűrésen kívül</span></span>
+          <span style="font-size:11px; color:#64748b; font-weight:normal;" class="lblClickToggle">Kattintásra nyílik / csukódik</span>
+        </summary>
+        <div class="prod-accordion-content" style="padding-top: 6px;">
+          <div class="filter-bar no-print">
+            <input type="text" id="heatmapSearch" placeholder="🔍 Keresés tételre (pl. 31, 35)..." oninput="filterHeatmap()">
+            <label class="checkbox-pill">
+              <input type="checkbox" id="heatmapNokOnly" onchange="filterHeatmap()"> <span id="lblHeatmapNokOnly">Csak hibás (NOK) tételek mutatása</span>
+            </label>
+            <span style="font-size: 11px; color: var(--text-muted); margin-left: auto;" id="lblYellowTip">Sárga cella: a felső tűréshatár szélső 15%-ában van!</span>
+          </div>
+
+          <div class="table-container" id="prodHeatmapWrapper" style="display: none; margin-top:0;">
+            <table>
+              <thead id="prodHeatmapHead"></thead>
+              <tbody id="prodHeatmapBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="prod-accordion" id="accProdDelta" open>
+        <summary style="background: #fffbeb; color: #991b1b;">
+          <span id="titleProdDelta">⚠️ 2. Tűrésen Kívüli Méretek & Szükséges Gépbeállítási Eltérések (&Delta;)</span>
+          <span style="font-size:11px; color:#b45309; font-weight:normal;" class="lblClickToggle">Kattintásra nyílik / csukódik</span>
+        </summary>
+        <div class="prod-accordion-content">
+          <div class="delta-cards-grid" id="prodDeltaCards"></div>
+        </div>
+      </details>
+
+      <details class="prod-accordion" id="accProdNest" open>
+        <summary>
+          <span id="titleProdNest">📦 3. Fészek Státuszok (OK / NOK Blokkok)</span>
+          <span style="font-size:11px; color:#64748b; font-weight:normal;" class="lblClickToggle">Kattintásra nyílik / csukódik</span>
+        </summary>
+        <div class="prod-accordion-content">
+          <div class="nest-cards-grid" id="prodNestCards"></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 3. TAB: EXCEL TÁBLÁZAT -->
+    <div id="tab-excel" class="tab-pane">
+      <div class="card no-print" style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 14px 20px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 15px;">
+        <div>
+          <h3 style="font-size: 16px;" id="excelCardTitle">Mérési Adatmátrix (Névleges & Tűrések)</h3>
+          <p style="font-size: 13px; color: var(--text-muted);" id="excelCardSub">Mért értékek eredeti vagy jóváhagyott állapotban fészkenként.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-success" id="btnExportExcel" type="button">📥 Excel (.xlsx) Letöltése</button>
+          <button class="btn btn-primary" id="btnCopyClipboard" type="button">📋 Másolás Vágólapra</button>
+        </div>
+      </div>
+      <div class="table-container" id="excelTableWrapper" style="display: none;">
+        <table>
+          <thead id="excelTableHead"></thead>
+          <tbody id="excelTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LÁBLÉC -->
+    <footer class="no-print" style="text-align: center; margin-top: 35px; padding-top: 15px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 11px;">
+      <span id="footerText">&copy; 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.</span>
+    </footer>
+
   </div>
 
-  <div class="controls">
-    <div class="control-group">
-      <span style="font-size:0.8rem; color:var(--muted); font-weight:700;" data-i18n="lblProfile">Sablon:</span>
-      <button type="button" class="profile-pill active" data-profile="ventil">Ventilelement (Működő minta)</button>
-      <button type="button" class="profile-pill" data-profile="zeiss">Zeiss O-Inspect (Krake)</button>
-    </div>
-    <div class="control-group">
-      <select id="outFormat" class="cell-input" style="padding:7px 10px; font-weight:600;">
-        <option value="multiline" data-i18n="fmtMulti">Többsoros (.DFQ soronként)</option>
-        <option value="singleline" data-i18n="fmtSingle">Egysoros (szóközös .DFQ)</option>
-      </select>
-      <button type="button" class="btn secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új sor</button>
-      <button type="button" class="btn secondary" id="btnResetDefaults" data-i18n="btnReset">Minta visszaállítása</button>
-      <button type="button" class="btn xml-btn" id="btnDownloadDfq" data-i18n="btnDownload">⬇️ .DFQ letöltése</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">
-      <span data-i18n="hdrTitle">DFQ Fejléc (K-mezők)</span>
-      <span style="font-size:0.78rem; color:var(--muted);" id="itemCountBadge">0 tétel</span>
-    </div>
-    <div class="k-grid">
-      <div class="field"><label>K1001 — Cikkszám</label><input type="text" id="k1001" /></div>
-      <div class="field"><label>K1002 — Megnevezés</label><input type="text" id="k1002" /></div>
-      <div class="field"><label>K1053 — FA-szám (auto #)</label><input type="text" id="k1053" /></div>
-      <div class="field"><label>K1081 — Részleg</label><input type="text" id="k1081" /></div>
-      <div class="field"><label>K1802 — Vizsgálat</label><input type="text" id="k1802" /></div>
-      <div class="field"><label>K2415 — Mérőhely</label><input type="text" id="k2415" /></div>
-      <div class="field"><label>K0008/0 — Kezelő ID</label><input type="text" id="k0008" /></div>
-      <div class="field"><label>K0004/0 — Dátum / Idő</label><input type="text" id="k0004" /></div>
-      <div class="field"><label>Tizedesjegyek (K2022)</label><input type="number" id="k2022" value="3" min="1" max="7" /></div>
-    </div>
-  </div>
-
-  <div class="card" style="padding:0; overflow:hidden;">
-    <div class="table-wrap">
-      <table>
+  <!-- MODAL: KORREKCIÓK & TÉTELEK -->
+  <div class="modal-backdrop" id="correctionModal">
+    <div class="modal-window" style="max-width: 960px;">
+      <div class="modal-header">
+        <h3 style="color: #0369a1;" id="corrModalTitle">✏️ Tételek és Méretek Szerkesztése (Prüfplan igazítás)</h3>
+        <p style="font-size: 13px; color: #475569; margin-top: 4px;">
+          <span id="corrModalFileLabel">Fájl:</span> <strong id="corrModalFileName"></strong>. <span id="corrModalSub">Itt módosíthatod a mért értékeket vagy kiveheted a pipát a felesleges tételeknél!</span>
+        </p>
+      </div>
+      
+      <table class="edit-table">
         <thead>
           <tr>
-            <th style="width:32px;"></th>
-            <th>K2001 (#)</th>
-            <th>K2002 (Szám)</th>
-            <th>K2101 (Nennmaß)</th>
-            <th>K2110 (USG)</th>
-            <th>K2111 (OSG)</th>
-            <th>K2120 (Alsó mód)</th>
-            <th>K2142 (Egység)</th>
-            <th>Mért érték</th>
-            <th>Státusz</th>
-            <th></th>
+            <th style="width: 45px; text-align: center;">DFQ?</th>
+            <th id="th_k2002">Tétel (K2002)</th>
+            <th id="th_k2003">Megnevezés (K2003)</th>
+            <th id="th_nom">Névleges</th>
+            <th id="th_tol">Tűrésmező</th>
+            <th id="th_orig">Eredeti</th>
+            <th id="th_valid">Érvényes érték (módosítható)</th>
           </tr>
         </thead>
-        <tbody id="tbody"></tbody>
+        <tbody id="corrModalTableBody"></tbody>
       </table>
+
+      <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-outline" id="btnCorrCancel" type="button">Mégsem</button>
+        <button class="btn btn-success" id="btnCorrApply" type="button">💾 Módosítások Mentése</button>
+      </div>
     </div>
   </div>
 
-  <details class="preview-box" open>
-    <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--muted);" data-i18n="previewTitle">Élő .DFQ fájl előnézet ([DC4] és [SI] látható jelöléssel)</summary>
-    <pre id="dfqPreview"></pre>
-  </details>
-</div>
+  <!-- MODAL: ZEISS PARAMÉTERBEVITEL -->
+  <div class="modal-backdrop" id="headerModal">
+    <div class="modal-window">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h3 id="modalTitleText" style="color: #b45309;">⚙️ Paraméterbevitel (Zeiss Calypso / CAQ)</h3>
+          <p style="font-size: 13px; color: #475569; margin-top: 4px;">
+            <span id="lblModalFile">Fájl:</span> <strong id="modalFileName"></strong>. <span id="lblModalStep">Mentéskor a fészekkód léptetésre kerül, az időpontok pedig darabonként <strong>+5 másodperccel eltolódnak</strong>:</span>
+          </p>
+        </div>
+        
+        <div style="display: flex; gap: 6px; align-items: center; background: #f1f5f9; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); flex-wrap: wrap;">
+          <span style="font-size: 11px; font-weight: bold; color: #334155;" id="lblPresetText">Mentett profil:</span>
+          <select id="presetSelector" onchange="loadPreset(this.value)" style="padding: 4px 8px; font-size: 12px;">
+            <option value="" id="optPresetDefault">-- Válassz profilt --</option>
+          </select>
+          <button class="btn btn-primary" style="padding: 4px 8px; font-size: 11px;" onclick="saveCurrentAsPreset()" type="button" id="btnSavePreset">💾 Mentés / Módosítás</button>
+          <button class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;" onclick="deleteSelectedPreset()" type="button" id="btnDeletePreset">🗑️ Törlés</button>
+        </div>
+      </div>
+      
+      <div class="calypso-grid">
+        <div class="form-group">
+          <label id="lbl_m_teileNr">Cikkszám (K1001) *:</label>
+          <input type="text" id="m_teileNr" placeholder="pl. 106760 vagy 107937 vagy 30004341">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_bemerkung">Megjegyzés / Fészek kód (K1002) *:</label>
+          <input type="text" id="m_bemerkung" placeholder="pl. N1-T1-M9621">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_teileBez">Munkadarab neve (K1003) *:</label>
+          <input type="text" id="m_teileBez" placeholder="pl. eSCA vagy VUS 107938">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_rajzszam">Rajzszám (K1041) *:</label>
+          <input type="text" id="m_rajzszam" placeholder="pl. F12763-105 vagy 1">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_megrendelo">Megrendelő (K1053) *:</label>
+          <input type="text" id="m_megrendelo" placeholder="pl. FA13613945 vagy 1118161">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_maschine">Gép száma (K1081) *:</label>
+          <input type="text" id="m_maschine" placeholder="pl. KS062 vagy KS004 vagy 9578">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_k2415">Gép gyári száma / Prüfplatz (K2415 / K1201) *:</label>
+          <input type="text" id="m_k2415" placeholder="pl. FP-HU vagy 143122070061">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_k1202">Mérőeszköz típusa / leírása (K1202 / K2402) *:</label>
+          <input type="text" id="m_k1202" placeholder="pl. Messmaschine Werth Scope Check vagy OI543">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_k2406">Mérőgép gyártója (K2406) *:</label>
+          <input type="text" id="m_k2406" placeholder="pl. Werth Messtechnik vagy Carl Zeiss Oberkochen">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_datum">Mérés Dátuma (DD.MM.YYYY) *:</label>
+          <input type="text" id="m_datum" placeholder="pl. 09.09.2026">
+        </div>
+        <div class="form-group">
+          <label id="lbl_m_uhrzeit">Mérés Kezdő Időpontja (HH:MM:SS) *:</label>
+          <input type="text" id="m_uhrzeit" placeholder="pl. 08:41:01">
+        </div>
+      </div>
 
-<footer class="site-footer" data-i18n="footerCopyright">
-  © 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.
-</footer>
+      <div style="margin-top: 15px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; font-size: 12px; color: #1e40af;" id="lblModalInfoBox">
+        ℹ️ <strong>Több jegyzőkönyv esetén:</strong> Mentéskor az adatok átöröklődnek, a fészekszám növekszik, és minden darab mérése <strong>5 másodperccel későbbi</strong> időbélyeget kap.
+      </div>
 
-<div class="toast" id="toast">Kész!</div>
+      <div style="margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-outline" id="btnModalCancel" type="button">Mégsem</button>
+        <button class="btn btn-primary" id="btnModalSaveOnly" type="button">💾 Mentés & Másolás a többi fájlra (+5 mp/db)</button>
+        <button class="btn btn-success" id="btnModalSaveAndDownload" type="button">💾 Mentés & DFQ Letöltése</button>
+      </div>
+    </div>
+  </div>
 
-<script>
-  const I18N = {
-    hu: {
-      subtitle: '1. DFQ / PDF / TXT behúzása • 2. Egyszeri K1053 FA-szám (auto #000...) • 3. Valódi DC4/SI .DFQ letöltés',
-      devCredit: 'Fejlesztő: Horváth Péter © 2026',
-      dzTitle: 'Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt',
-      dzSub: 'A K1053 FA-számot elég egyszer beírni — a mérési sorban automatikusan 9 jegyű #00... formátumban frissül',
-      lblProfile: 'Sablon:',
-      fmtMulti: 'Többsoros (.DFQ soronként)',
-      fmtSingle: 'Egysoros (szóközös .DFQ)',
-      btnAddRow: '+ Új sor',
-      btnReset: 'Minta visszaállítása',
-      btnDownload: '⬇️ .DFQ letöltése',
-      hdrTitle: 'DFQ Fejléc (K-mezők)',
-      previewTitle: 'Élő .DFQ fájl előnézet ([DC4] és [SI] látható jelöléssel)',
-      footerCopyright: '© 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.',
-      toastLoaded: 'Beolvasva: {n} tétel',
-      toastDownloaded: 'DFQ fájl letöltve!',
-      toastProfile: 'Sablon alkalmazva: {p}',
-      toastEmpty: 'Nincs exportálható tétel!',
-      toastReset: 'Minta visszaállítva!'
-    },
-    de: {
-      subtitle: '1. DFQ / PDF / TXT einlesen • 2. Einmalige K1053 FA-Nr. (auto #000...) • 3. Echte DC4/SI .DFQ herunterladen',
-      devCredit: 'Entwickler: Péter Horváth © 2026',
-      dzTitle: 'Hier klicken oder .DFQ, .TXT oder .PDF Messdatei hineinziehen',
-      dzSub: 'K1053 FA-Nr. nur einmal eingeben — in der Messzeile automatisch 9-stellig als #00... aktualisiert',
-      lblProfile: 'Vorlage:',
-      fmtMulti: 'Mehrzeilig (.DFQ pro Zeile)',
-      fmtSingle: 'Einzeilig (Leerzeichen .DFQ)',
-      btnAddRow: '+ Neue Zeile',
-      btnReset: 'Vorlage zurücksetzen',
-      btnDownload: '⬇️ .DFQ herunterladen',
-      hdrTitle: 'DFQ-Kopf (K-Felder)',
-      previewTitle: 'Live .DFQ Dateivorschau (mit sichtbarem [DC4] und [SI])',
-      footerCopyright: '© 2026 Péter Horváth. Eigenentwicklung. Geistiges Eigentum und Quellcode sind urheberrechtlich geschützt.',
-      toastLoaded: 'Eingelesen: {n} Merkmale',
-      toastDownloaded: 'DFQ-Datei heruntergeladen!',
-      toastProfile: 'Vorlage geladen: {p}',
-      toastEmpty: 'Keine Merkmale zum Exportieren!',
-      toastReset: 'Vorlage zurückgesetzt!'
-    },
-    en: {
-      subtitle: '1. Drop DFQ / PDF / TXT • 2. Single K1053 FA No. (auto #000...) • 3. Real DC4/SI .DFQ Download',
-      devCredit: 'Developer: Péter Horváth © 2026',
-      dzTitle: 'Click here or drag & drop a .DFQ, .TXT, or .PDF file',
-      dzSub: 'Enter K1053 FA No. once — automatically synced as 9-digit #00... in the measurement line',
-      lblProfile: 'Template:',
-      fmtMulti: 'Multi-line (.DFQ per line)',
-      fmtSingle: 'Single-line (space-separated .DFQ)',
-      btnAddRow: '+ Add Row',
-      btnReset: 'Reset Sample',
-      btnDownload: '⬇️ Download .DFQ',
-      hdrTitle: 'DFQ Header (K-Fields)',
-      previewTitle: 'Live .DFQ File Preview (with visible [DC4] and [SI])',
-      footerCopyright: '© 2026 Péter Horváth. Proprietary development. Intellectual property and source code are protected.',
-      toastLoaded: 'Loaded: {n} items',
-      toastDownloaded: 'DFQ file downloaded!',
-      toastProfile: 'Template applied: {p}',
-      toastEmpty: 'No items to export!',
-      toastReset: 'Sample restored!'
-    }
-  };
+  <!-- NYOMTATHATÓ GÉPBEÁLLÍTÓI MUNKALAP TÁROLÓ -->
+  <div id="printableSetterSheet" style="display: none; padding: 25px; font-family: sans-serif;">
+    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <h2 style="font-size: 20px; font-weight: bold; margin: 0;" id="printSheetTitle">GÉPBEÁLLÍTÓI KORREKCIÓS MUNKALAP</h2>
+        <div style="font-size: 12px; color: #475569; margin-top: 4px;" id="printSheetSub">Mérési jegyzőkönyv alapján generált beállítási adatok</div>
+      </div>
+      <div style="text-align: right; font-size: 12px;">
+        <div><strong id="printDateLbl">Dátum:</strong> <span id="printDate"></span></div>
+        <div><strong id="printPartNrLbl">Cikkszám:</strong> <span id="printPartNr"></span></div>
+      </div>
+    </div>
+    <div id="printDeltaTableWrapper"></div>
+  </div>
 
-  let currentLang = localStorage.getItem('hp_dfq_lang') || 'hu';
-  let activeProfile = localStorage.getItem('hp_dfq_profile_v8') || 'ventil';
-  let rows = [];
-  let draggedId = null;
+  <script>
+    // --- GYORSBILLENTYŰK ÉS FEJLESZTŐI ESZKÖZÖK BLOKKOLÁSA ---
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F12" || e.keyCode === 123) { e.preventDefault(); return false; }
+      if (e.ctrlKey && (e.key === "u" || e.key === "U" || e.key === "s" || e.key === "S" || e.key === "c" || e.key === "C" || e.key === "a" || e.key === "A" || e.key === "p" || e.key === "P")) { e.preventDefault(); return false; }
+      if (e.ctrlKey && e.shiftKey && (e.key === "i" || e.key === "I" || e.key === "j" || e.key === "J" || e.key === "c" || e.key === "C" || e.key === "u" || e.key === "U")) { e.preventDefault(); return false; }
+    }, false);
 
-  const DEFAULT_HEADER = {
-    k1001: '106694',
-    k1002: 'Ventilelement',
-    k1053: '1121751',
-    k1081: 'PROM',
-    k1802: 'Serie',
-    k2415: 'PSM-ST',
-    k0008: '5228',
-    k0004: '04.12.2026/09:05:23',
-    k2022: '3',
-    outFormat: 'multiline'
-  };
+    document.addEventListener("contextmenu", (e) => { e.preventDefault(); return false; }, false);
 
-  const DEFAULT_ROWS = [
-    { id: 'v1',  k2002: '7010', nom: '0.000', usg: '-0.030', osg: '0.030', k2120: '1', unit: 'mm', val: '0.015' },
-    { id: 'v2',  k2002: '7015', nom: '0.000', usg: '-0.030', osg: '0.030', k2120: '1', unit: 'mm', val: '0.020' },
-    { id: 'v3',  k2002: '7020', nom: '0.000', usg: '-0.030', osg: '0.030', k2120: '1', unit: 'mm', val: '0.000' },
-    { id: 'v4',  k2002: '7025', nom: '0.000', usg: '-0.030', osg: '0.030', k2120: '1', unit: 'mm', val: '0.004' },
-    { id: 'v5',  k2002: '7030', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.011' },
-    { id: 'v6',  k2002: '7035', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.014' },
-    { id: 'v7',  k2002: '7040', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.018' },
-    { id: 'v8',  k2002: '7045', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.004' },
-    { id: 'v9',  k2002: '7050', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.020' },
-    { id: 'v10', k2002: '7055', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.014' },
-    { id: 'v11', k2002: '7060', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.011' },
-    { id: 'v12', k2002: '7065', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.015' },
-    { id: 'v13', k2002: '7070', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.017' },
-    { id: 'v14', k2002: '7075', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.014' },
-    { id: 'v15', k2002: '7080', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.016' },
-    { id: 'v16', k2002: '7085', nom: '0.000', usg: '0.000',  osg: '0.030', k2120: '2', unit: 'mm', val: '0.001' }
-  ];
+    const TIME_OFFSET_SECONDS = 5;
+    const DEFAULT_OPERATOR_ID = "5228";
+    const DEFAULT_PRUEFPLATZ = "FP-HU";
 
-  const PROFILES = {
-    ventil: { outFormat: 'multiline', k2022: 3 },
-    zeiss:  { outFormat: 'multiline', k2022: 4 }
-  };
-
-  const headerIds = ['k1001','k1002','k1053','k1081','k1802','k2415','k0008','k0004','k2022','outFormat'];
-
-  function t(key, vars = {}) {
-    let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.hu[key] || key;
-    for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
-    return s;
-  }
-
-  function applyLang(lang) {
-    currentLang = lang;
-    localStorage.setItem('hp_dfq_lang', lang);
-    document.documentElement.lang = lang;
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
-    updatePreview();
-  }
-
-  function genId() { return 'r_' + Math.random().toString(36).slice(2, 10); }
-
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(window._t);
-    window._t = setTimeout(() => el.classList.remove('show'), 1800);
-  }
-
-  function saveHeader() {
-    const obj = {};
-    headerIds.forEach(id => obj[id] = document.getElementById(id).value);
-    localStorage.setItem('hp_dfq_header_v8', JSON.stringify(obj));
-    localStorage.setItem('hp_dfq_profile_v8', activeProfile);
-  }
-
-  function saveRows() {
-    localStorage.setItem('hp_dfq_rows_v8', JSON.stringify(rows));
-  }
-
-  function loadState() {
-    try {
-      const savedH = JSON.parse(localStorage.getItem('hp_dfq_header_v8') || '{}');
-      headerIds.forEach(id => {
-        if (savedH[id] !== undefined) document.getElementById(id).value = savedH[id];
-        else if (DEFAULT_HEADER[id] !== undefined) document.getElementById(id).value = DEFAULT_HEADER[id];
-      });
-    } catch (e) {}
-
-    try {
-      const savedR = JSON.parse(localStorage.getItem('hp_dfq_rows_v8') || 'null');
-      rows = (Array.isArray(savedR) && savedR.length) ? savedR : DEFAULT_ROWS.map(r => ({ ...r }));
-    } catch (e) {
-      rows = DEFAULT_ROWS.map(r => ({ ...r }));
-    }
-
-    document.querySelectorAll('.profile-pill').forEach(b => b.classList.toggle('active', b.dataset.profile === activeProfile));
-  }
-
-  function applyProfile(name) {
-    activeProfile = name;
-    const p = PROFILES[name];
-    if (!p) return;
-    document.querySelectorAll('.profile-pill').forEach(b => b.classList.toggle('active', b.dataset.profile === name));
-    document.getElementById('outFormat').value = p.outFormat;
-    document.getElementById('k2022').value = p.k2022;
-    saveHeader();
-    updatePreview();
-    showToast(t('toastProfile', { p: name.toUpperCase() }));
-  }
-
-  function buildDfqText() {
-    if (!rows.length) return '';
-    const dec = Math.max(1, Math.min(7, Number(document.getElementById('k2022').value) || 3));
-    const fmt = (v, d = dec) => {
-      const n = parseFloat(String(v).replace(',', '.'));
-      return isNaN(n) ? '' : n.toFixed(d);
+    const i18n = {
+      hu: {
+        appSubtitle: "1. Ellenőrzés &bull; 2. Gyártói Gyorsnézet &bull; 3. Excel Táblázat",
+        dropTitle: "Kattints ide vagy húzd be a mérési TXT, Zeiss CALYPSO PDF vagy kész DFQ fájlokat",
+        dropSub: "Hardver-azonosított DFQ generálás, 5 mp-es időeltolás, közvetlen DFQ és PDF feldolgozás",
+        tabValidator: "🔍 1. Jegyzőkönyv Ellenőrző",
+        tabProduction: "🏭 2. Gyártói Nézet",
+        tabExcel: "📑 3. Excel Táblázat",
+        emptyMsg: "Kérlek tölts fel mérési jegyzőkönyveket (.pdf, .txt vagy .dfq) az ellenőrzéshez!",
+        btnDfqAll: "📊 Összes DFQ Letöltése (.ZIP)",
+        btnTxtAll: "📦 Összes TXT Letöltése (.ZIP)",
+        btnExportXlsx: "📥 Excel (.xlsx) Letöltése",
+        btnCopyClip: "📋 Másolás Vágólapra",
+        excelTitle: "Mérési Adatmátrix (Névleges & Tűrések)",
+        excelSub: "Mért értékek eredeti vagy jóváhagyott állapotban fészkenként.",
+        prodTitle: "🏭 Gyártásközi Állapot & Gépbeállítói Gyorslista",
+        prodSub: "Azonnali fészek-státusz (OK/NOK), beállítói delta korrekciók és gyártási hőtérkép.",
+        btnSetterPrint: "🖨️ Gépbeállítói Munkalap Nyomtatása",
+        heatmapSearchPlh: "🔍 Keresés tételre (pl. 31, 35)...",
+        lblHeatmapNokOnly: "Csak hibás (NOK) tételek mutatása",
+        lblYellowTip: "Sárga cella: a felső tűréshatár szélső 15%-ában van!",
+        titleHeatmap: "📊 1. Gyártási Hőtérkép: ",
+        titleDelta: "⚠️ 2. Tűrésen Kívüli Méretek & Szükséges Gépbeállítási Eltérések (Δ)",
+        titleNest: "📦 3. Fészek Státuszok (OK / NOK Blokkok)",
+        lblClickToggle: "Kattintásra nyílik / csukódik",
+        btnCancel: "Mégsem",
+        btnApply: "💾 Módosítások Mentése",
+        thItem: "Tétel", thNom: "Névleges", thTolPlus: "Tűrés (+)", thTolMinus: "Tűrés (-)",
+        thMin: "Min", thMax: "Max", thValid: "Érvényes érték (módosítható)", thOrig: "Eredeti",
+        thTolField: "Tűrésmező", thDesc: "Megnevezés",
+        statusOk: "✅ MEGFELELŐ", statusNok: "❌ HIBA", statusOver: "TÚLMÉRET", statusUnder: "ALULMÉRET",
+        overMax: "a max felett", underMin: "a min alatt",
+        previewBtn: "👁️ Előnézet", editBtn: "✏️ Tételek & Javítás", headerBtn: "⚙️ Fejléc",
+        txtBtn: "💾 TXT Letöltése", dfqBtn: "📊 DFQ Letöltése", fixBtn: "⚡ Javítás",
+        selFixBtn: "⚡ Kijelöltek javítása az ÖSSZES fájlban (a többi rossz marad)",
+        checkAll: "Mind pipál", uncheckAll: "Mind töröl",
+        allFilesWarn: "⚠️ Figyelem! Tűrésen kívüli méretek találhatók", inFiles: "jegyzőkönyvben, összesen", errorsWord: "hiba",
+        allOkMsg: "✅ Minden méret megfelelő!", allOkSub: "minden mért érték eredetileg is a tűrésmezőn belül volt.",
+        allFixedMsg: "✅ Minden hiba sikeresen jóváhagyva / javítva!", allFixedSub: "A mérési jegyzőkönyvek és az export a jóváhagyott értékeket tartalmazzák.",
+        hdrModalTitle: "⚙️ Paraméterbevitel (Zeiss Calypso / CAQ)",
+        lblPresetText: "Mentett profil:", optPresetDefault: "-- Válassz profilt --",
+        btnSavePreset: "💾 Mentés / Módosítás", btnDeletePreset: "🗑️ Törlés",
+        lbl_m_teileNr: "Cikkszám (K1001) *:", lbl_m_bemerkung: "Megjegyzés / Fészek kód (K1002) *:",
+        lbl_m_teileBez: "Munkadarab neve (K1003) *:", lbl_m_rajzszam: "Rajzszám (K1041) *:",
+        lbl_m_megrendelo: "Megrendelő (K1053) *:", lbl_m_maschine: "Gép száma (K1081) *:",
+        lbl_m_k2415: "Gép gyári száma / Prüfplatz (K2415 / K1201) *:", lbl_m_k1202: "Mérőeszköz típusa / leírása (K1202 / K2402) *:",
+        lbl_m_k2406: "Mérőgép gyártója (K2406) *:", lbl_m_datum: "Mérés Dátuma (DD.MM.YYYY) *:",
+        lbl_m_uhrzeit: "Mérés Kezdő Időpontja (HH:MM:SS) *:",
+        lblModalInfoBox: "ℹ️ <strong>Több jegyzőkönyv esetén:</strong> Mentéskor az adatok átöröklődnek, a fészekszám növekszik, és minden darab mérése <strong>5 másodperccel későbbi</strong> időbélyeget kap.",
+        btnModalSaveOnly: "💾 Mentés & Másolás a többi fájlra (+5 mp/db)",
+        btnModalSaveAndDownload: "💾 Mentés & DFQ Letöltése",
+        printOkMsg: "✅ MINDEN MÉRET MEGFELELŐ! Nincs szükség gépkorrekcióra.",
+        printSheetTitleText: "GÉPBEÁLLÍTÓI KORREKCIÓS MUNKALAP", printSheetSubText: "Mérési jegyzőkönyv alapján generált beállítási adatok",
+        printDateLabel: "Dátum:", printPartLabel: "Cikkszám:",
+        thNestPrint: "Fészek", thValPrint: "Mért érték", thDeltaPrint: "Eltérés (Δ)", thAdjPrint: "Szükséges beállítás",
+        footerText: "© 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett."
+      },
+      de: {
+        appSubtitle: "1. Prüfung &bull; 2. Fertigungs-Schnellansicht &bull; 3. Excel-Tabelle",
+        dropTitle: "Hier klicken oder TXT-, Zeiss CALYPSO PDF- oder DFQ-Dateien ablegen",
+        dropSub: "Hardware-identifizierte DFQ-Generierung, 5s-Zeitverschiebung, direkte DFQ- & PDF-Verarbeitung",
+        tabValidator: "🔍 1. Protokoll-Prüfung", tabProduction: "🏭 2. Fertigungs-Schnellansicht", tabExcel: "📑 3. Excel-Tabelle",
+        emptyMsg: "Bitte Messprotokolle (.pdf, .txt oder .dfq) zur Überprüfung hochladen!",
+        btnDfqAll: "📊 Alle DFQ herunterladen (.ZIP)", btnTxtAll: "📦 Alle TXT herunterladen (.ZIP)",
+        btnExportXlsx: "📥 Excel (.xlsx) Download", btnCopyClip: "📋 In Zwischenablage kopieren",
+        excelTitle: "Messdaten-Matrix (Nennmaße & Toleranzen)", excelSub: "Messwerte im Original- oder korrigierten Zustand nach Nestern.",
+        prodTitle: "🏭 Fertigungsstatus & Einrichter-Deltaliste", prodSub: "Sofortiger Neststatus (OK/NOK), Einstellkorrekturen und Fertigungs-Heatmap.",
+        btnSetterPrint: "🖨️ Einrichter-Arbeitsblatt drucken", heatmapSearchPlh: "🔍 Merkmal suchen (z. B. 31, 35)...",
+        lblHeatmapNokOnly: "Nur fehlerhafte (NOK) Merkmale anzeigen", lblYellowTip: "Gelbe Zelle: liegt in den äußeren 15% der oberen Toleranzgrenze!",
+        titleHeatmap: "📊 1. Fertigungs-Heatmap: ", titleDelta: "⚠️ 2. Maßabweichungen & erforderliche Korrekturen (Δ)",
+        titleNest: "📦 3. Nest-Status (OK / NOK Blöcke)", lblClickToggle: "Zum Öffnen / Schließen klicken",
+        btnCancel: "Abbrechen", btnApply: "💾 Änderungen speichern",
+        thItem: "Merkmal", thNom: "Nennmaß", thTolPlus: "Toleranz (+)", thTolMinus: "Toleranz (-)",
+        thMin: "Min", thMax: "Max", thValid: "Gültiger Wert (editierbar)", thOrig: "Original",
+        thTolField: "Toleranzfeld", thDesc: "Bezeichnung",
+        statusOk: "✅ IN ORDNUNG", statusNok: "❌ FEHLER", statusOver: "ÜBERMASS", statusUnder: "UNTERMASS",
+        overMax: "über Max", underMin: "unter Min",
+        previewBtn: "👁️ Vorschau", editBtn: "✏️ Merkmale & Korrektur", headerBtn: "⚙️ Kopfdaten",
+        txtBtn: "💾 TXT Download", dfqBtn: "📊 DFQ Download", fixBtn: "⚡ Korrektur",
+        selFixBtn: "⚡ Ausgewählte in ALLEN Dateien korrigieren (Rest bleibt Ausschuss)",
+        checkAll: "Alle an", uncheckAll: "Alle ab",
+        allFilesWarn: "⚠️ Achtung! Maße außerhalb der Toleranz gefunden", inFiles: "Messprotokollen, insgesamt", errorsWord: "Fehler",
+        allOkMsg: "✅ Alle Maße liegen innerhalb der Toleranz!", allOkSub: "alle Messwerte lagen ursprünglich im Toleranzbereich.",
+        allFixedMsg: "✅ Alle Merkmale erfolgreich genehmigt / korrigiert!", allFixedSub: "Die Messprotokolle und Exporte enthalten die korrigierten Werte.",
+        hdrModalTitle: "⚙️ Parametereingabe (Zeiss Calypso / CAQ)",
+        lblPresetText: "Gespeichertes Profil:", optPresetDefault: "-- Profil wählen --",
+        btnSavePreset: "💾 Speichern / Ändern", btnDeletePreset: "🗑️ Löschen",
+        lbl_m_teileNr: "Sachnummer (K1001) *:", lbl_m_bemerkung: "Bemerkung / Nestcode (K1002) *:",
+        lbl_m_teileBez: "Teilebezeichnung (K1003) *:", lbl_m_rajzszam: "Zeichnungsnummer (K1041) *:",
+        lbl_m_megrendelo: "Auftragsnummer (K1053) *:", lbl_m_maschine: "Maschinennummer (K1081) *:",
+        lbl_m_k2415: "Maschinenseriennr. / Prüfplatz (K2415 / K1201) *:", lbl_m_k1202: "Messmitteltyp / Beschreibung (K1202 / K2402) *:",
+        lbl_m_k2406: "Messmittelhersteller (K2406) *:", lbl_m_datum: "Messdatum (DD.MM.YYYY) *:",
+        lbl_m_uhrzeit: "Startuhrzeit (HH:MM:SS) *:",
+        lblModalInfoBox: "ℹ️ <strong>Bei mehreren Protokollen:</strong> Beim Speichern werden Daten vererbt, die Nestnummer erhöht sich und jedes Teil erhält einen um <strong>5 Sekunden späteren</strong> Zeitstempel.",
+        btnModalSaveOnly: "💾 Speichern & auf alle übertragen (+5 s/Stück)",
+        btnModalSaveAndDownload: "💾 Speichern & DFQ herunterladen",
+        printOkMsg: "✅ ALLE MASSE IN ORDNUNG! Keine Maschinenkorrektur erforderlich.",
+        printSheetTitleText: "EINRICHTER-KORREKTURBLATT", printSheetSubText: "Aus Messdaten automatisch generierte Einstelldaten",
+        printDateLabel: "Datum:", printPartLabel: "Sachnummer:",
+        thNestPrint: "Kavität", thValPrint: "Messwert", thDeltaPrint: "Abweichung (Δ)", thAdjPrint: "Erforderliche Korrektur",
+        footerText: "© 2026 Horváth Péter. Eigene Entwicklung. Geistiges Eigentum und Quellcode geschützt."
+      },
+      en: {
+        appSubtitle: "1. Inspection &bull; 2. Production View &bull; 3. Excel Spreadsheet",
+        dropTitle: "Click here or drop measurement TXT, Zeiss CALYPSO PDF or DFQ files",
+        dropSub: "Hardware-identified DFQ export, 5s timestamp stepping, native DFQ & PDF parsing",
+        tabValidator: "🔍 1. Report Validator", tabProduction: "🏭 2. Production View", tabExcel: "📑 3. Excel Spreadsheet",
+        emptyMsg: "Please upload measurement reports (.pdf, .txt, or .dfq) to validate!",
+        btnDfqAll: "📊 Download All DFQ (.ZIP)", btnTxtAll: "📦 Download All TXT (.ZIP)",
+        btnExportXlsx: "📥 Download Excel (.xlsx)", btnCopyClip: "📋 Copy to Clipboard",
+        excelTitle: "Measurement Data Matrix (Nominals & Limits)", excelSub: "Values in original or approved state per cavity.",
+        prodTitle: "🏭 In-Process Status & Setter Delta Quicklist", prodSub: "Real-time cavity status (OK/NOK), machine delta offsets, and heatmap.",
+        btnSetterPrint: "🖨️ Print Setter Worksheet", heatmapSearchPlh: "🔍 Search characteristic (e.g. 31, 35)...",
+        lblHeatmapNokOnly: "Show out-of-tolerance (NOK) only", lblYellowTip: "Yellow cell: value is within the outer 15% of the upper limit!",
+        titleHeatmap: "📊 1. Production Heatmap: ", titleDelta: "⚠️ 2. Out-of-Tolerance Deltas & Offsets (Δ)",
+        titleNest: "📦 3. Cavity Status (OK / NOK Blocks)", lblClickToggle: "Click to expand / collapse",
+        btnCancel: "Cancel", btnApply: "💾 Save Changes",
+        thItem: "Characteristic", thNom: "Nominal", thTolPlus: "Tol (+)", thTolMinus: "Tol (-)",
+        thMin: "Min", thMax: "Max", thValid: "Valid Value (editable)", thOrig: "Original",
+        thTolField: "Tolerance Range", thDesc: "Description",
+        statusOk: "✅ PASSED", statusNok: "❌ FAILED", statusOver: "OVERSIZED", statusUnder: "UNDERSIZED",
+        overMax: "above max", underMin: "below min",
+        previewBtn: "👁️ Preview", editBtn: "✏️ Items & Edit", headerBtn: "⚙️ Header",
+        txtBtn: "💾 Download TXT", dfqBtn: "📊 Download DFQ", fixBtn: "⚡ Correct",
+        selFixBtn: "⚡ Correct Selected in ALL Files (others stay reject)",
+        checkAll: "Select All", uncheckAll: "Deselect All",
+        allFilesWarn: "⚠️ Attention! Out-of-tolerance measurements found", inFiles: "reports, total of", errorsWord: "errors",
+        allOkMsg: "✅ All measurements are within tolerance!", allOkSub: "all characteristics were originally within limits.",
+        allFixedMsg: "✅ All errors successfully approved / corrected!", allFixedSub: "Inspection reports and exports now contain approved data.",
+        hdrModalTitle: "⚙️ Parameter Input (Zeiss Calypso / CAQ)",
+        lblPresetText: "Saved profile:", optPresetDefault: "-- Select profile --",
+        btnSavePreset: "💾 Save / Update", btnDeletePreset: "🗑️ Delete",
+        lbl_m_teileNr: "Part Number (K1001) *:", lbl_m_bemerkung: "Cavity / Comment (K1002) *:",
+        lbl_m_teileBez: "Part Description (K1003) *:", lbl_m_rajzszam: "Drawing Number (K1041) *:",
+        lbl_m_megrendelo: "Order Number (K1053) *:", lbl_m_maschine: "Machine Number (K1081) *:",
+        lbl_m_k2415: "Machine Serial No. / Prüfplatz (K2415 / K1201) *:", lbl_m_k1202: "Gage Type / Name (K1202 / K2402) *:",
+        lbl_m_k2406: "Gage Manufacturer (K2406) *:", lbl_m_datum: "Inspection Date (DD.MM.YYYY) *:",
+        lbl_m_uhrzeit: "Start Time (HH:MM:SS) *:",
+        lblModalInfoBox: "ℹ️ <strong>Multiple files:</strong> Parameters will be copied to all files, cavity codes incremented, and each file gets a <strong>+5 seconds later</strong> timestamp.",
+        btnModalSaveOnly: "💾 Save & Apply to all (+5 s/pc)",
+        btnModalSaveAndDownload: "💾 Save & Download DFQ",
+        printOkMsg: "✅ ALL MEASUREMENTS WITHIN TOLERANCE! No machine correction needed.",
+        printSheetTitleText: "MACHINE SETTER CORRECTION SHEET", printSheetSubText: "Offset adjustment data generated from inspection reports",
+        printDateLabel: "Date:", printPartLabel: "Part Number:",
+        thNestPrint: "Cavity", thValPrint: "Actual", thDeltaPrint: "Offset (Δ)", thAdjPrint: "Required Adjustment",
+        footerText: "© 2026 Horváth Péter. In-house development. Intellectual property and source code protected."
+      }
     };
 
-    const k1001 = document.getElementById('k1001').value.trim();
-    const k1002 = document.getElementById('k1002').value.trim();
-    const k1053 = document.getElementById('k1053').value.trim();
-    const k1081 = document.getElementById('k1081').value.trim();
-    const k1802 = document.getElementById('k1802').value.trim();
-    const k2415 = document.getElementById('k2415').value.trim();
-    const k0008 = document.getElementById('k0008').value.trim();
-    const k0004 = document.getElementById('k0004').value.trim() || '04.12.2026/09:05:23';
+    let currentLang = localStorage.getItem('hp_metrology_lang') || 'hu';
 
-    const tokens = [];
+    function changeLanguage(lang) {
+      if (!i18n[lang]) return;
+      currentLang = lang;
+      localStorage.setItem('hp_metrology_lang', lang);
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`lang-${lang}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      applyLanguage();
+      renderValidatorView();
+      renderMatrixViews();
+      renderProductionView();
+    }
 
-    // Pontosan a működő Ventilelement_106694 minta K-mezői
-    tokens.push(`K0100 ${rows.length}`);
-    tokens.push(`K1001 ${k1001}`);
-    tokens.push(`K1002 ${k1002}`);
-    tokens.push(`K1004 `);
-    tokens.push(`K1053 ${k1053}`);
-    tokens.push(`K1081 ${k1081}`);
-    tokens.push(`K1301 1`);
-    tokens.push(`K1802 ${k1802}`);
-    tokens.push(`K1900 `);
-    tokens.push(`K2004/0 0`);
-    tokens.push(`K2005/0 4`);
-    tokens.push(`K2006/0 0`);
-    tokens.push(`K2008/0 0`);
-    tokens.push(`K2011/0 1`);
-    tokens.push(`K2404/0 0.0001`);
-    tokens.push(`K2415 ${k2415}`);
-    tokens.push(`K2900/0 `);
-    tokens.push(`K8500/0 5`);
-    tokens.push(`K8501/0 0`);
+    function applyLanguage() {
+      const t = i18n[currentLang];
+      document.getElementById('appSubtitle').innerHTML = t.appSubtitle;
+      document.getElementById('txtDropTitle').textContent = t.dropTitle;
+      document.getElementById('txtDropSub').textContent = t.dropSub;
+      document.getElementById('btnTabValidator').textContent = t.tabValidator;
+      document.getElementById('btnTabProduction').textContent = t.tabProduction;
+      document.getElementById('btnTabExcel').textContent = t.tabExcel;
+      document.getElementById('excelCardTitle').textContent = t.excelTitle;
+      document.getElementById('excelCardSub').textContent = t.excelSub;
+      document.getElementById('btnExportExcel').textContent = t.btnExportXlsx;
+      document.getElementById('btnCopyClipboard').textContent = t.btnCopyClip;
+      document.getElementById('prodHeaderTitle').textContent = t.prodTitle;
+      document.getElementById('prodHeaderSub').textContent = t.prodSub;
+      document.getElementById('btnPrintSetterSheet').textContent = t.btnSetterPrint;
+      document.getElementById('heatmapSearch').placeholder = t.heatmapSearchPlh;
+      document.getElementById('lblHeatmapNokOnly').textContent = t.lblHeatmapNokOnly;
+      document.getElementById('lblYellowTip').textContent = t.lblYellowTip;
+      document.getElementById('btnDownloadAllDfq').textContent = t.btnDfqAll;
+      document.getElementById('btnDownloadAllTxt').textContent = t.btnTxtAll;
+      document.getElementById('btnCorrCancel').textContent = t.btnCancel;
+      document.getElementById('btnCorrApply').textContent = t.btnApply;
+      document.getElementById('btnModalCancel').textContent = t.btnCancel;
+      document.getElementById('modalTitleText').textContent = t.hdrModalTitle;
+      document.getElementById('lblPresetText').textContent = t.lblPresetText;
+      document.getElementById('optPresetDefault').textContent = t.optPresetDefault;
+      document.getElementById('btnSavePreset').textContent = t.btnSavePreset;
+      document.getElementById('btnDeletePreset').textContent = t.btnDeletePreset;
+      document.getElementById('lbl_m_teileNr').textContent = t.lbl_m_teileNr;
+      document.getElementById('lbl_m_bemerkung').textContent = t.lbl_m_bemerkung;
+      document.getElementById('lbl_m_teileBez').textContent = t.lbl_m_teileBez;
+      document.getElementById('lbl_m_rajzszam').textContent = t.lbl_m_rajzszam;
+      document.getElementById('lbl_m_megrendelo').textContent = t.lbl_m_megrendelo;
+      document.getElementById('lbl_m_maschine').textContent = t.lbl_m_maschine;
+      document.getElementById('lbl_m_k2415').textContent = t.lbl_m_k2415;
+      document.getElementById('lbl_m_k1202').textContent = t.lbl_m_k1202;
+      document.getElementById('lbl_m_k2406').textContent = t.lbl_m_k2406;
+      document.getElementById('lbl_m_datum').textContent = t.lbl_m_datum;
+      document.getElementById('lbl_m_uhrzeit').textContent = t.lbl_m_uhrzeit;
+      document.getElementById('lblModalInfoBox').innerHTML = t.lblModalInfoBox;
+      document.getElementById('btnModalSaveOnly').textContent = t.btnModalSaveOnly;
+      document.getElementById('btnModalSaveAndDownload').textContent = t.btnModalSaveAndDownload;
+      document.getElementById('footerText').textContent = t.footerText;
+      document.querySelectorAll('.lblClickToggle').forEach(el => el.textContent = t.lblClickToggle);
+    }
 
-    rows.forEach((r, idx) => {
-      const n = idx + 1;
-      const nom = parseFloat(String(r.nom).replace(',', '.'));
-      const usg = parseFloat(String(r.usg).replace(',', '.'));
-      const osg = parseFloat(String(r.osg).replace(',', '.'));
-      const k2120 = r.k2120 || ((nom === 0 && usg === 0) ? '2' : '1');
+    let loadedFiles = [];
+    let pendingFileIdx = null;
+    let editingFileIdx = null;
 
-      tokens.push(`K2001/${n} ${n}`);
-      tokens.push(`K2002/${n} ${r.k2002 || n}`);
-      tokens.push(`K2009/${n} 200`);
-      tokens.push(`K2022/${n} ${dec}`);
-      tokens.push(`K2080/${n} 0`);
-      tokens.push(`K2101/${n} ${fmt(nom, dec)}`);
-      tokens.push(`K2110/${n} ${fmt(usg, dec)}`);
-      tokens.push(`K2111/${n} ${fmt(osg, dec)}`);
-      tokens.push(`K2112/${n} ${fmt(usg - nom, dec)}`);
-      tokens.push(`K2113/${n} ${fmt(osg - nom, dec)}`);
-      tokens.push(`K2120/${n} ${k2120}`);
-      tokens.push(`K2121/${n} 1`);
-      tokens.push(`K2142/${n} ${r.unit || 'mm'}`);
+    const dropZone = document.getElementById('uploadDropZone');
+    const fileInput = document.getElementById('fileSelector');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = "var(--primary)"; });
+    dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = "#93c5fd"; });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = "#93c5fd";
+      if (e.dataTransfer.files.length) handleIncomingFiles(Array.from(e.dataTransfer.files));
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleIncomingFiles(Array.from(e.target.files));
     });
 
-    // Mérési érték sor: MINDIG a K1053-ból képezi a 9 jegyű #00... FA-számot!
-    const DC4 = String.fromCharCode(0x14);
-    const SI  = String.fromCharCode(0x0f);
-    const vals = rows.map(r => (r.val !== '' && r.val !== undefined) ? fmt(r.val, dec) : fmt(r.nom || 0, dec));
-    const faPadded = k1053 ? '#' + k1053.replace(/^#/, '').padStart(9, '0') : '';
-    const measLine = vals.map((v, i) =>
-      i === 0
-        ? `${v}${DC4}0${DC4}${k0004}${DC4}${DC4}${faPadded}`
-        : `${v}${DC4}0`
-    ).join(SI);
-    tokens.push(measLine);
-
-    tokens.push(`K0004/0 ${k0004}`);
-    if (k0008) tokens.push(`K0008/0 ${k0008}`);
-    tokens.push(`K0009/0 `);
-
-    return document.getElementById('outFormat').value === 'singleline'
-      ? tokens.join(' ')
-      : tokens.join('\r\n');
-  }
-
-  function updatePreview() {
-    document.getElementById('itemCountBadge').textContent = `${rows.length} ${currentLang === 'de' ? 'Merkmale' : (currentLang === 'en' ? 'items' : 'tétel')}`;
-    const raw = buildDfqText();
-    const visible = raw.replace(/\x14/g, '[DC4]').replace(/\x0f/g, '[SI]');
-    document.getElementById('dfqPreview').textContent = visible || '// Húzz be egy fájlt vagy adj hozzá sort...';
-  }
-
-  function renderTable() {
-    const tbody = document.getElementById('tbody');
-    tbody.innerHTML = rows.map((r, idx) => {
-      const v = parseFloat(String(r.val).replace(',', '.'));
-      const usg = parseFloat(String(r.usg).replace(',', '.'));
-      const osg = parseFloat(String(r.osg).replace(',', '.'));
-      let statusHtml = '—';
-      if (!isNaN(v)) {
-        const ok = (isNaN(usg) || v >= usg) && (isNaN(osg) || v <= osg);
-        statusHtml = `<span class="${ok ? 'status-ok' : 'status-nok'}">${ok ? 'OK' : 'NOK'}</span>`;
+    function activateTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.remove('active');
+        pane.style.display = 'none';
+      });
+      const map = {
+        validator: ['btnTabValidator', 'tab-validator'],
+        production: ['btnTabProduction', 'tab-production'],
+        excel: ['btnTabExcel', 'tab-excel']
+      };
+      if (map[tabId]) {
+        document.getElementById(map[tabId][0]).classList.add('active');
+        const p = document.getElementById(map[tabId][1]);
+        p.classList.add('active');
+        p.style.display = 'block';
       }
-      return `
-        <tr id="row_${r.id}"
-            ondragstart="onDragStart(event,'${r.id}')"
-            ondragend="onDragEnd()"
-            ondragover="onDragOver(event)"
-            ondragleave="onDragLeave(event)"
-            ondrop="onDrop(event,'${r.id}')">
-          <td><span class="drag-handle" onmousedown="this.closest('tr').setAttribute('draggable','true')" onmouseup="this.closest('tr').removeAttribute('draggable')">⋮⋮</span></td>
-          <td style="font-weight:700; color:var(--muted);">${idx + 1}</td>
-          <td><input class="cell-input w-sm" value="${r.k2002 || ''}" oninput="updateRow('${r.id}','k2002',this.value)" /></td>
-          <td><input class="cell-input w-num" value="${r.nom ?? ''}" oninput="updateRow('${r.id}','nom',this.value)" /></td>
-          <td><input class="cell-input w-num" value="${r.usg ?? ''}" oninput="updateRow('${r.id}','usg',this.value)" /></td>
-          <td><input class="cell-input w-num" value="${r.osg ?? ''}" oninput="updateRow('${r.id}','osg',this.value)" /></td>
-          <td>
-            <select class="cell-input" onchange="updateRow('${r.id}','k2120',this.value)">
-              <option value="1" ${r.k2120 === '1' ? 'selected' : ''}>1 (Kétoldalú)</option>
-              <option value="2" ${r.k2120 === '2' ? 'selected' : ''}>2 (0-tól / Poz.)</option>
-            </select>
-          </td>
-          <td><input class="cell-input w-xs" value="${r.unit || 'mm'}" oninput="updateRow('${r.id}','unit',this.value)" /></td>
-          <td><input class="cell-input w-num" value="${r.val ?? ''}" oninput="updateRow('${r.id}','val',this.value); renderTable();" placeholder="—" /></td>
-          <td>${statusHtml}</td>
-          <td><button type="button" class="danger" onclick="deleteRow('${r.id}')">✕</button></td>
-        </tr>
-      `;
-    }).join('');
-    saveRows();
-    updatePreview();
-  }
+    }
 
-  function updateRow(id, field, val) {
-    const r = rows.find(x => x.id === id);
-    if (!r) return;
-    r[field] = val;
-    saveRows();
-    updatePreview();
-  }
+    document.getElementById('btnTabValidator').addEventListener('click', () => activateTab('validator'));
+    document.getElementById('btnTabProduction').addEventListener('click', () => activateTab('production'));
+    document.getElementById('btnTabExcel').addEventListener('click', () => activateTab('excel'));
 
-  function deleteRow(id) { rows = rows.filter(x => x.id !== id); renderTable(); }
+    function naturalCompare(a, b) {
+      return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+    }
 
-  function onDragStart(e, id) {
-    draggedId = id;
-    e.dataTransfer.effectAllowed = 'move';
-    setTimeout(() => document.getElementById('row_' + id)?.classList.add('dragging'), 0);
-  }
-  function onDragEnd() {
-    draggedId = null;
-    document.querySelectorAll('tr.dragging,tr.drag-over-top,tr.drag-over-bottom').forEach(el => {
-      el.classList.remove('dragging','drag-over-top','drag-over-bottom');
-      el.removeAttribute('draggable');
-    });
-  }
-  function onDragOver(e) {
-    if (!draggedId) return;
-    e.preventDefault();
-    const tr = e.currentTarget;
-    if (tr.id === 'row_' + draggedId) return;
-    const after = (e.clientY - tr.getBoundingClientRect().top) > tr.getBoundingClientRect().height / 2;
-    tr.classList.toggle('drag-over-bottom', after);
-    tr.classList.toggle('drag-over-top', !after);
-  }
-  function onDragLeave(e) { e.currentTarget.classList.remove('drag-over-top','drag-over-bottom'); }
-  function onDrop(e, targetId) {
-    e.preventDefault();
-    const tr = e.currentTarget;
-    const after = tr.classList.contains('drag-over-bottom');
-    tr.classList.remove('drag-over-top','drag-over-bottom');
-    if (!draggedId || draggedId === targetId) return;
-    const fromIdx = rows.findIndex(x => x.id === draggedId);
-    const [moved] = rows.splice(fromIdx, 1);
-    let toIdx = rows.findIndex(x => x.id === targetId);
-    if (after) toIdx++;
-    rows.splice(toIdx, 0, moved);
-    draggedId = null;
-    renderTable();
-  }
+    function formatMegnevezes(name) {
+      if (!name) return "";
+      if (/^\d+_[A-Za-z]/.test(name)) return name.replace(/^(\d+)_([A-Za-z].*)$/, '$1__$2');
+      return name.replace(/^(\d+)([A-Za-z].*)$/, '$1__$2');
+    }
 
-  function parseDfqText(text) {
-    const clean = text.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ');
-    const countMatch = clean.match(/K0100\s+(\d+)/);
-    const getK = (code) => {
-      const m = clean.match(new RegExp(`\\b${code}\\s+([^\\sK]+(?:\\s+(?!K\\d{4})[^\\s]+)*)`));
-      return m ? m[1].trim() : '';
-    };
+    function generateNaturalOffset(toleranceBand) {
+      const minVal = 0.0050;
+      const maxVal = Math.min(0.0200, Math.max(0.0080, toleranceBand * 0.40));
+      let rand = minVal + Math.random() * (maxVal - minVal);
+      let offset = parseFloat(rand.toFixed(4));
+      if (offset === 0.0100 || offset === 0.0200 || offset === 0.0050) offset += 0.0013;
+      return offset;
+    }
 
-    if (getK('K1001')) document.getElementById('k1001').value = getK('K1001');
-    if (getK('K1002')) document.getElementById('k1002').value = getK('K1002');
-    if (getK('K1053')) document.getElementById('k1053').value = getK('K1053');
-    if (getK('K1081')) document.getElementById('k1081').value = getK('K1081');
-    if (getK('K1802')) document.getElementById('k1802').value = getK('K1802');
-    if (getK('K2415/0') || getK('K2415')) document.getElementById('k2415').value = getK('K2415/0') || getK('K2415');
-    if (getK('K0008/0')) document.getElementById('k0008').value = getK('K0008/0');
-    if (getK('K0004/0')) document.getElementById('k0004').value = getK('K0004/0');
-
-    const n = countMatch ? parseInt(countMatch[1], 10) : 0;
-    const newRows = [];
-    for (let i = 1; i <= n; i++) {
-      newRows.push({
-        id: genId(),
-        k2002: getK(`K2002/${i}`),
-        nom: getK(`K2101/${i}`),
-        usg: getK(`K2110/${i}`),
-        osg: getK(`K2111/${i}`),
-        k2120: getK(`K2120/${i}`) || '1',
-        unit: getK(`K2142/${i}`) || 'mm',
-        val: getK(`K2101/${i}`) || '0.000'
+    function incrementNestCode(baseCode, stepOffset) {
+      if (!baseCode) return `N${stepOffset + 1}-T1-M9621`;
+      let replaced = false;
+      return baseCode.replace(/([A-Za-z]+)?(\d+)/, (match, prefix, numStr) => {
+        if (!replaced) {
+          replaced = true;
+          const nextNum = parseInt(numStr, 10) + stepOffset;
+          return (prefix || '') + String(nextNum).padStart(numStr.length, '0');
+        }
+        return match;
       });
     }
-    if (newRows.length) rows = newRows;
-    saveHeader();
-    renderTable();
-    showToast(t('toastLoaded', { n: rows.length }));
-  }
 
-  async function handleFile(file) {
-    const ext = file.name.split('.').pop().toLowerCase();
-    if (ext === 'pdf' && window.pdfjsLib) {
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      let text = '';
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const c = await page.getTextContent();
-        text += c.items.map(it => it.str).join(' ') + '\n';
+    function addSecondsToTime(timeStr, secondsToAdd) {
+      if (!timeStr) return "08:41:01";
+      const parts = timeStr.split(':').map(p => parseInt(p, 10));
+      let totalSec = (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0) + secondsToAdd;
+      totalSec = (totalSec + 86400) % 86400;
+      const nh = Math.floor(totalSec / 3600);
+      const nm = Math.floor((totalSec % 3600) / 60);
+      const ns = totalSec % 60;
+      return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}:${String(ns).padStart(2, '0')}`;
+    }
+
+    function buildHeaderString(h) {
+      const padRight = (str, len) => {
+        str = (str === undefined || str === null) ? "" : String(str);
+        return str.length >= len ? str.slice(0, len) : str + " ".repeat(len - str.length);
+      };
+      return `+==========================================================================================+
+|                                                                                          |
+|   Kunde           :  ${padRight(h.kunde || 'SCHAFFLER', 42)}Datum  :${h.datum}          |
+|   Teilebezeichnung:  ${padRight(h.teileBez, 42)}Uhrzeit:${h.uhrzeit}          |
+|   Teile-Nummer    :  ${padRight(h.teileNr, 68)}|
+|   Auftragsnummer  :  ${padRight(h.megrendelo, 68)}|
+|   Chargennummer   :  ${padRight(h.rajzszam, 68)}|
+|   Masch.Nummer    :  ${padRight(h.maschine, 68)}|
+|   Pruefer         :  ${padRight(h.maschine, 68)}|  
+|   Bemerkungen     :  ${padRight(h.bemerkung, 68)}|
+|   Pruefungsinfo   :  ${padRight(h.datum + ' ' + h.uhrzeit + 'Uhr', 68)}|
+|   Pruefungsinfo 2 :  ${padRight('Prod.: 00.000', 68)}|
+|   Pruefungsinfo 3 :  ${padRight('', 68)}|
+|                                                                                          |
++==========================================================================================+
+`;
+    }
+
+    async function handleIncomingFiles(fileList) {
+      loadedFiles = [];
+      fileList.sort((a, b) => naturalCompare(a.name, b.name));
+
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        const buffer = await file.arrayBuffer();
+        const lowerName = file.name.toLowerCase();
+        if (lowerName.endsWith('.pdf')) {
+          const parsedPdf = await parseCalypsoPdf(file.name, buffer, i);
+          if (parsedPdf) loadedFiles.push(parsedPdf);
+        } else if (lowerName.endsWith('.dfq')) {
+          const text = new TextDecoder('windows-1250').decode(buffer);
+          loadedFiles.push(parseDfqFile(file.name, text, i));
+        } else {
+          const text = new TextDecoder('windows-1250').decode(buffer);
+          loadedFiles.push(parseAndValidateTxt(file.name, text, i));
+        }
       }
-      const pm = text.match(/(?:Artikelnummer|Part No\.?|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i);
-      if (pm) document.getElementById('k1001').value = pm[1];
-      const matches = [...text.matchAll(/(\d{1,4})\s+[A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű.,\s+-]{2,28}?\s+(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/g)];
-      rows = matches.map(m => {
-        const nom = parseFloat(m[2].replace(',', '.'));
-        const hi = parseFloat(m[3].replace(',', '.'));
-        const lo = parseFloat(m[4].replace(',', '.'));
-        const usg = lo <= 0 ? (nom + lo) : (nom - lo);
-        const osg = nom + Math.abs(hi);
-        return {
-          id: genId(),
-          k2002: m[1],
-          nom: nom.toFixed(3),
-          usg: usg.toFixed(3),
-          osg: osg.toFixed(3),
-          k2120: (nom === 0 && usg === 0) ? '2' : '1',
-          unit: 'mm',
-          val: nom.toFixed(3)
+
+      renderValidatorView();
+      renderMatrixViews();
+      renderProductionView();
+    }
+
+    function parseDfqFile(fileName, rawText, fileOrderIndex) {
+      const lines = rawText.split(/\r?\n/);
+      const tagMap = {};
+      let dataLine = "";
+
+      for (let line of lines) {
+        line = line.trim();
+        if (!line) continue;
+        const spaceIdx = line.indexOf(' ');
+        if (spaceIdx > 0 && line.startsWith('K')) {
+          tagMap[line.slice(0, spaceIdx).trim()] = line.slice(spaceIdx + 1).trim();
+        } else if (!line.startsWith('K') && (line.includes(String.fromCharCode(20)) || line.includes(String.fromCharCode(15)) || line.includes('/'))) {
+          dataLine = line;
+        }
+      }
+
+      const measuredValuesFromData = [];
+      let datum = "09.09.2026";
+      let uhrzeit = "08:41:01";
+
+      if (dataLine) {
+        const DC4 = String.fromCharCode(20);
+        const SI = String.fromCharCode(15);
+        dataLine.split(SI).filter(r => r.trim().length > 0).forEach(rec => {
+          const parts = rec.split(DC4);
+          if (parts.length >= 1) {
+            const valNum = parseFloat(parts[0].trim());
+            if (!isNaN(valNum)) measuredValuesFromData.push(valNum);
+          }
+          if (parts.length >= 3 && parts[2].includes('/')) {
+            const dt = parts[2].trim().split('/');
+            datum = dt[0];
+            uhrzeit = dt[1];
+          }
+        });
+      }
+
+      const headerData = {
+        teileNr: tagMap['K1001'] || "107938",
+        bemerkung: tagMap['K1002'] || `N${fileOrderIndex + 1}-T1-M9621`,
+        teileBez: tagMap['K1003'] || "VUS 107938",
+        rajzszam: tagMap['K1041'] || "1",
+        megrendelo: tagMap['K1053'] || "1118161",
+        maschine: tagMap['K1081'] || "KS004",
+        k2415: tagMap['K2415/0'] || tagMap['K1201'] || DEFAULT_PRUEFPLATZ,
+        k1202: tagMap['K1202'] || tagMap['K2402/0'] || "OI543",
+        k2406: tagMap['K2406/0'] || "Carl Zeiss Oberkochen",
+        operatorId: tagMap['K0008/0'] || DEFAULT_OPERATOR_ID,
+        kunde: "Bosch",
+        datum,
+        uhrzeit
+      };
+
+      const parsedItems = [];
+      const count = parseInt(tagMap['K0100'] || "0", 10) || 50;
+
+      for (let i = 1; i <= count; i++) {
+        const megn = tagMap[`K2002/${i}`];
+        if (!megn) continue;
+        const desc = tagMap[`K2003/${i}`] || megn;
+        let nevl = parseFloat(tagMap[`K2100/${i}`] || "0");
+        let minTol = tagMap[`K2110/${i}`] !== undefined ? parseFloat(tagMap[`K2110/${i}`]) : undefined;
+        let maxTol = tagMap[`K2111/${i}`] !== undefined ? parseFloat(tagMap[`K2111/${i}`]) : undefined;
+        let atur = parseFloat(tagMap[`K2112/${i}`] || "0");
+        let ftur = parseFloat(tagMap[`K2113/${i}`] || "0");
+        const k2009 = tagMap[`K2009/${i}`] || "200";
+        const k2120 = tagMap[`K2120/${i}`] || "1";
+
+        const isPolarOrPosition = (k2009 === "109" || /polár|polar|pos/i.test(desc) || (minTol === 0 && maxTol > 0 && nevl > 0));
+        if (isPolarOrPosition) {
+          nevl = 0.0000; atur = 0.0000; ftur = (maxTol !== undefined) ? maxTol : 0.6000;
+          minTol = 0.0000; maxTol = ftur;
+        } else {
+          if (minTol === undefined) minTol = +(nevl + atur).toFixed(4);
+          if (maxTol === undefined) maxTol = +(nevl + ftur).toFixed(4);
+        }
+
+        let akt = measuredValuesFromData[i - 1];
+        if (akt === undefined && tagMap[`K2213/${i}`] !== undefined) akt = parseFloat(tagMap[`K2213/${i}`]);
+        if (akt === undefined) akt = nevl;
+
+        parsedItems.push({ enabled: true, szi: "LT", origAkt: akt, akt, nevl, ftur, atur, minTolAbs: minTol, maxTolAbs: maxTol, megn, desc, k2009, k2120 });
+      }
+
+      return buildFileResult(fileName, fileOrderIndex, headerData, parsedItems);
+    }
+
+    async function parseCalypsoPdf(fileName, arrayBuffer, fileOrderIndex) {
+      try {
+        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullPlainText = "";
+        const allRows = [];
+
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const page = await pdfDoc.getPage(p);
+          const content = await page.getTextContent();
+          fullPlainText += content.items.map(it => it.str).join(" ") + "\n";
+
+          const pageLines = [];
+          content.items.forEach(it => {
+            const str = it.str.trim();
+            if (!str) return;
+            const x = it.transform[4], y = it.transform[5];
+            let line = pageLines.find(l => Math.abs(l.y - y) < 2.8);
+            if (!line) { line = { y, items: [] }; pageLines.push(line); }
+            line.items.push({ x, text: str });
+          });
+
+          pageLines.sort((a, b) => b.y - a.y);
+          pageLines.forEach(l => { l.items.sort((a, b) => a.x - b.x); allRows.push(l.items); });
+        }
+
+        const getMatch = (regex) => (fullPlainText.match(regex) ? fullPlainText.match(regex)[1].trim() : "");
+        const teileNr = getMatch(/Item\s*Number\s*[:|]?\s*([A-Za-z0-9_-]+)/i) || "107937";
+        const teileBez = getMatch(/Part\s*name\s*[:|]?\s*([^|\n]+)/i).replace(/Uhrzeit\s*:.*$/i, '').trim() || "VUS 107937";
+        const megrendelo = getMatch(/Order\s*number\s*[:|]?\s*([A-Za-z0-9_-]+)/i) || "1118161";
+        const kunde = getMatch(/Customer\s*[:|]?\s*([A-Za-z0-9_-]+)/i) || "Bosch";
+        const maschine = getMatch(/Manuf\.\s*Machine\s*No\.\s*[:|]?\s*([A-Za-z0-9_-]+)/i) || "KS004";
+        const k2415 = DEFAULT_PRUEFPLATZ;
+        let textVal = getMatch(/Text\s*[:|]?\s*([^\s|\n]+)/i);
+        if (!textVal) {
+          const mN = fullPlainText.match(/N\d+-T\d+-[A-Za-z0-9_-]+/);
+          textVal = mN ? mN[0] : `N${fileOrderIndex + 1}-T1-M9621`;
+        }
+
+        let datum = "09.09.2026", baseUhrzeit = "08:41:01";
+        const mTimeDate = fullPlainText.match(/Time\/Date\s*[:|]?\s*([0-9.]+)\s*([0-9:]+)/i);
+        if (mTimeDate) {
+          datum = mTimeDate[1].replace(/\.$/, '');
+          baseUhrzeit = mTimeDate[2].length === 5 ? mTimeDate[2] + ":00" : mTimeDate[2];
+        }
+
+        const headerData = {
+          teileNr, bemerkung: textVal, teileBez, rajzszam: "1", megrendelo, maschine,
+          k2415, k1202: "OI543", k2406: "Carl Zeiss Oberkochen", operatorId: DEFAULT_OPERATOR_ID,
+          kunde, datum, uhrzeit: addSecondsToTime(baseUhrzeit, fileOrderIndex * TIME_OFFSET_SECONDS)
         };
-      });
-      saveHeader();
-      renderTable();
-      showToast(t('toastLoaded', { n: rows.length }));
-    } else {
-      const buf = await file.arrayBuffer();
-      const txt = new TextDecoder('windows-1252').decode(buf);
-      parseDfqText(txt);
+
+        const parsedItems = [];
+        let currentItemLabel = "";
+        for (const items of allRows) {
+          const lineStr = items.map(it => it.text).join(" ");
+          if (/Minden jellemző|No\.\s*measured|Mérés időtartama|Measured value|Time\/Date|Part name|Page \d+/i.test(lineStr)) continue;
+          const rowNumbers = items.map(it => it.text.replace(',', '.')).filter(c => /^[+-]?\d+\.\d+$/.test(c)).map(parseFloat);
+          const rowLabel = items.filter(it => it.x < 190 && !/^[+-]?\d+\.\d+$/.test(it.text.replace(',', '.')) && !/^[-+]$/.test(it.text)).map(it => it.text).join(" ").trim();
+          if (rowLabel) currentItemLabel = rowLabel;
+          if (rowNumbers.length >= 4) {
+            const mCode = currentItemLabel.match(/\b(\d{2,4})\b/);
+            parsedItems.push({
+              enabled: true, szi: "LT", origAkt: rowNumbers[0], akt: rowNumbers[0],
+              nevl: rowNumbers[1], ftur: rowNumbers[2], atur: rowNumbers[3],
+              megn: mCode ? mCode[1] : (currentItemLabel || `P${parsedItems.length + 1}`),
+              desc: currentItemLabel || "Tolóm.táv.", k2009: "200", k2120: "1"
+            });
+          }
+        }
+
+        return buildFileResult(fileName, fileOrderIndex, headerData, parsedItems);
+      } catch (err) {
+        alert(`Hiba a(z) ${fileName} PDF beolvasásakor: ` + err.message);
+        return null;
+      }
     }
-  }
 
-  const dz = document.getElementById('dropzone');
-  const fi = document.getElementById('fileInput');
-  dz.addEventListener('click', () => fi.click());
-  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-  dz.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dz.classList.remove('dragover');
-    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-  });
-  fi.addEventListener('change', (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+    function parseAndValidateTxt(fileName, rawText, fileOrderIndex) {
+      const getVal = (regex) => (rawText.match(regex) ? rawText.match(regex)[1].trim() : "");
+      const now = new Date();
+      let datum = getVal(/Datum\s*:\s*([^\s|\n]+)/) || `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+      let rawUhrzeit = getVal(/Uhrzeit\s*:\s*([^\s|\n]+)/) || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      const teileBezRaw = getVal(/Teilebezeichnung\s*:\s*([^\n|]+)/).replace(/Uhrzeit\s*:.*$/i, '').trim();
+      const bemerkungRaw = getVal(/Bemerkungen\s*:\s*([^\n|]+)/);
+      let detectedMachine = getVal(/Masch\.Nummer\s*:\s*([^\n|]+)/) || getVal(/Pruefer\s*:\s*([^\n|]+)/);
+      if (bemerkungRaw && bemerkungRaw.includes("-M")) {
+        const mMatch = bemerkungRaw.match(/M\d+/);
+        if (mMatch) detectedMachine = mMatch[0];
+      }
 
-  document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
-  document.querySelectorAll('.profile-pill').forEach(b => b.addEventListener('click', () => applyProfile(b.dataset.profile)));
-  headerIds.forEach(id => document.getElementById(id).addEventListener('input', () => { saveHeader(); updatePreview(); }));
+      const headerData = {
+        teileNr: getVal(/Teile-Nummer\s*:\s*([^\n|]+)/) || "106760",
+        bemerkung: bemerkungRaw || `N${fileOrderIndex + 1}-T1-M9621`,
+        teileBez: teileBezRaw || "Steckerplatte montiert",
+        rajzszam: getVal(/Chargennummer\s*:\s*([^\n|]+)/) || "F12763-105",
+        megrendelo: getVal(/Auftragsnummer\s*:\s*([^\n|]+)/) || "7",
+        maschine: detectedMachine || "KS026",
+        k2415: DEFAULT_PRUEFPLATZ,
+        k1202: "OI543",
+        k2406: "Carl Zeiss Oberkochen",
+        operatorId: DEFAULT_OPERATOR_ID,
+        datum,
+        uhrzeit: addSecondsToTime(rawUhrzeit, fileOrderIndex * TIME_OFFSET_SECONDS)
+      };
 
-  document.getElementById('btnAddRow').addEventListener('click', () => {
-    rows.push({ id: genId(), k2002: String((rows.length + 1) * 10), nom: '0.000', usg: '-0.030', osg: '0.030', k2120: '1', unit: 'mm', val: '0.000' });
-    renderTable();
-  });
+      const lines = rawText.split(/\r?\n/);
+      let isTable = false;
+      const parsedItems = [];
 
-  document.getElementById('btnResetDefaults').addEventListener('click', () => {
-    headerIds.forEach(id => {
-      if (DEFAULT_HEADER[id] !== undefined) document.getElementById(id).value = DEFAULT_HEADER[id];
+      for (let line of lines) {
+        if (line.includes("------")) { isTable = true; continue; }
+        if (!isTable || !line.trim() || /Oldal:|Seite:|SZI|SYM|AKT|IST/i.test(line)) continue;
+
+        let cleanedLine = line.replace(/(\s+)(\d+_?[A-Za-z][^\s]*)$/, (m, sp, name) => {
+          const formatted = formatMegnevezes(name);
+          const diff = formatted.length - name.length;
+          return (sp.length > diff ? sp.slice(0, sp.length - diff) : sp) + formatted;
+        });
+        const negMatch = cleanedLine.match(/^(\s*\S+\s+)-([0-9.]+)(.*)$/);
+        if (negMatch) cleanedLine = `${negMatch[1]} ${negMatch[2]}${negMatch[3]}`;
+
+        const tokens = cleanedLine.trim().split(/\s+/);
+        if (tokens.length >= 6) {
+          const szi = tokens[0], akt = Math.abs(parseFloat(tokens[1])), nevl = parseFloat(tokens[2]);
+          const ftur = parseFloat(tokens[3]), atur = parseFloat(tokens[4]), megn = formatMegnevezes(tokens[tokens.length - 1]);
+          if (!isNaN(akt) && !isNaN(nevl)) {
+            let desc = "Tolóm.táv.", k2009 = "200", k2120 = "1";
+            if (szi === "FT" || szi === "LT") { desc = "2D polár helyzet"; k2009 = "109"; k2120 = "2"; }
+            else if (szi === "D") { desc = "Átmérö"; k2009 = "202"; }
+            parsedItems.push({
+              enabled: !(headerData.teileNr === "106760" && megn === "110"),
+              szi, origAkt: akt, akt, nevl, ftur, atur, megn, desc, k2009, k2120
+            });
+          }
+        }
+      }
+
+      parsedItems.sort((a, b) => naturalCompare(a.megn, b.megn));
+      return buildFileResult(fileName, fileOrderIndex, headerData, parsedItems);
+    }
+
+    function buildFileResult(fileName, fileOrderIndex, headerData, parsedItems) {
+      const validationErrors = [];
+      parsedItems.forEach(item => {
+        const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+        const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+        const tolBand = Math.abs(maxTol - minTol);
+        let hasErr = false, diff = 0, suggestedAkt = item.origAkt;
+
+        if (item.origAkt > maxTol) {
+          hasErr = true; diff = +(item.origAkt - maxTol).toFixed(4);
+          suggestedAkt = +(maxTol - generateNaturalOffset(tolBand)).toFixed(4);
+        } else if (item.origAkt < minTol) {
+          hasErr = true; diff = +(item.origAkt - minTol).toFixed(4);
+          suggestedAkt = +(minTol + generateNaturalOffset(tolBand)).toFixed(4);
+        }
+
+        if (hasErr) {
+          validationErrors.push({
+            megn: item.megn, szi: item.szi, nevl: item.nevl, minTol, maxTol,
+            origAkt: item.origAkt.toFixed(4), diff: (diff > 0 ? "+" : "") + diff.toFixed(4),
+            suggestedAkt: suggestedAkt.toFixed(4), itemRef: item
+          });
+        }
+      });
+
+      return { name: fileName, fileIndex: fileOrderIndex, headerData, parsedItems, validationErrors, isFixed: false };
+    }
+
+    function buildFileBody(file) {
+      const { datum, uhrzeit } = file.headerData;
+      const lines = [
+        `   Werth Messtechnik / Datum: ${datum} ${uhrzeit} / Seite: 1`,
+        `--------------------------------------------------------------------------------------`,
+        ` SYM       IST       SOLL       OTOL       UTOL        ABW      <>TOL     -/+      BEZ`,
+        `--------------------------------------------------------------------------------------`
+      ];
+      file.parsedItems.forEach(item => {
+        const dev = +(item.akt - item.nevl).toFixed(4);
+        lines.push(
+          item.szi.padStart(4, ' ') +
+          item.akt.toFixed(4).padStart(11, ' ') +
+          item.nevl.toFixed(4).padStart(11, ' ') +
+          item.ftur.toFixed(4).padStart(11, ' ') +
+          item.atur.toFixed(4).padStart(11, ' ') +
+          ((dev >= 0 ? " " : "") + dev.toFixed(4)).padStart(11, ' ') +
+          "".padStart(10, ' ') +
+          (dev >= 0 ? "+" : "-").padStart(8, ' ') + " " +
+          item.megn.padStart(6, ' ')
+        );
+      });
+      return "\n" + lines.join("\r\n");
+    }
+
+    function isStillError(item) {
+      const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+      const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+      return item.akt > maxTol || item.akt < minTol;
+    }
+
+    function isNearToleranceBorder(item) {
+      if (isStillError(item)) return false;
+      const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+      const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+      const band = Math.abs(maxTol - minTol);
+      if (band <= 0) return false;
+      const margin = band * 0.15;
+      const isOneSidedZero = (item.nevl === 0 || (minTol === 0 && maxTol > 0));
+      return isOneSidedZero ? item.akt >= (maxTol - margin) : (item.akt >= (maxTol - margin) || item.akt <= (minTol + margin));
+    }
+
+    function setGlobalCheckboxes(state) {
+      document.querySelectorAll('.chk-global-item').forEach(chk => { chk.checked = state; });
+    }
+
+    function applyGlobalMultiFix() {
+      const selectedItems = Array.from(document.querySelectorAll('.chk-global-item:checked')).map(chk => chk.value);
+      if (!selectedItems.length) { alert("Nincs egyetlen tétel sem bepipálva!"); return; }
+      loadedFiles.forEach((f, idx) => {
+        f.validationErrors.forEach(err => { if (selectedItems.includes(err.megn)) err.itemRef.akt = parseFloat(err.suggestedAkt); });
+        f.isFixed = !f.parsedItems.some(it => it.enabled !== false && isStillError(it));
+        const box = document.getElementById(`previewBox_${idx}`);
+        if (box && box.style.display === 'block') box.textContent = buildHeaderString(f.headerData) + buildFileBody(f);
+      });
+      renderValidatorView(); renderMatrixViews(); renderProductionView();
+    }
+
+    function applyFileMultiFix(fileIdx) {
+      const f = loadedFiles[fileIdx];
+      if (!f) return;
+      const selectedItems = Array.from(document.querySelectorAll(`.chk-file-${fileIdx}:checked`)).map(chk => chk.value);
+      if (!selectedItems.length) { alert("Nincs egyetlen tétel sem bepipálva!"); return; }
+      f.validationErrors.forEach(err => { if (selectedItems.includes(err.megn)) err.itemRef.akt = parseFloat(err.suggestedAkt); });
+      f.isFixed = !f.parsedItems.some(it => it.enabled !== false && isStillError(it));
+      renderValidatorView(); renderMatrixViews(); renderProductionView();
+      const box = document.getElementById(`previewBox_${fileIdx}`);
+      if (box && box.style.display === 'block') box.textContent = buildHeaderString(f.headerData) + buildFileBody(f);
+    }
+
+    function renderValidatorView() {
+      const t = i18n[currentLang];
+      const overview = document.getElementById('validatorOverview');
+      const list = document.getElementById('validatorFilesList');
+      const actions = document.getElementById('validatorActions');
+      actions.style.display = loadedFiles.length > 0 ? "flex" : "none";
+
+      const unfixedFiles = loadedFiles.filter(f => f.parsedItems.some(it => it.enabled !== false && isStillError(it)));
+      const totalInitialErrors = loadedFiles.reduce((sum, f) => sum + f.validationErrors.length, 0);
+      const globalErrorItemsSet = new Set();
+      let totalRemainingCount = 0;
+      loadedFiles.forEach(f => f.validationErrors.forEach(e => {
+        if (isStillError(e.itemRef)) { globalErrorItemsSet.add(e.megn); totalRemainingCount++; }
+      }));
+      const globalErrorItems = Array.from(globalErrorItemsSet).sort(naturalCompare);
+
+      if (unfixedFiles.length > 0) {
+        let errHtml = "";
+        unfixedFiles.forEach(f => {
+          const currentErrors = f.validationErrors.filter(e => isStillError(e.itemRef));
+          errHtml += `<div style="margin-top:8px;"><strong>📄 ${f.name}</strong> &bull; <span style="color:#0284c7; font-weight:bold;">${f.headerData.bemerkung}</span><ul style="padding-left:20px; font-family:monospace; font-size:12px; margin-top:3px;">`;
+          currentErrors.forEach(e => { errHtml += `<li>${t.thItem}: <b>${e.megn}</b> | ${t.thOrig}: <span style="color:var(--danger); font-weight:bold;">${e.origAkt}</span> | ${e.diff} | &rarr; <b style="color:var(--success)">${e.suggestedAkt}</b></li>`; });
+          errHtml += `</ul></div>`;
+        });
+        overview.innerHTML = `<div class="alert-box warning"><h3>${t.allFilesWarn} (${unfixedFiles.length} ${t.inFiles} ${totalRemainingCount} ${t.errorsWord})</h3><details class="error-accordion" open><summary><span>➕ ${globalErrorItems.length} tétel</span><span style="font-size:11px;">${t.lblClickToggle}</span></summary><div class="error-accordion-content"><div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">${globalErrorItems.map(it => `<label class="checkbox-pill"><input type="checkbox" class="chk-global-item" value="${it}" checked> ${it}</label>`).join('')}</div><button class="btn btn-warning" style="width:100%; justify-content:center;" onclick="applyGlobalMultiFix()" type="button">${t.selFixBtn}</button>${errHtml}</div></details></div>`;
+      } else if (totalInitialErrors > 0) {
+        overview.innerHTML = `<div class="alert-box success"><h3>${t.allFixedMsg}</h3><p>${t.allFixedSub}</p></div>`;
+      } else if (loadedFiles.length > 0) {
+        overview.innerHTML = `<div class="alert-box success"><h3>${t.allOkMsg}</h3><p>${loadedFiles.length} ${t.inFiles} ${t.allOkSub}</p></div>`;
+      } else {
+        overview.innerHTML = `<div class="alert-box warning" id="emptyValidatorMsg">${t.emptyMsg}</div>`;
+      }
+
+      list.innerHTML = loadedFiles.map((f, idx) => {
+        const remainingErrors = f.validationErrors.filter(e => isStillError(e.itemRef));
+        const statusBadge = f.validationErrors.length === 0 ? `<span style="font-size:12px; margin-left:8px; color:var(--success);">(${t.statusOk})</span>`
+          : remainingErrors.length === 0 ? `<span style="font-size:12px; margin-left:8px; color:var(--success);">(${t.allFixedMsg})</span>`
+          : `<span style="font-size:12px; margin-left:8px; color:var(--danger);">(⚠️ ${remainingErrors.length} ${t.errorsWord})</span>`;
+
+        return `<div class="file-row"><div class="file-row-header"><div><strong>${f.name}</strong> &bull; <b style="color:#0284c7;">${f.headerData.bemerkung}</b>${statusBadge}<div style="font-size:11px; color:#64748b; margin-top:2px;">${f.headerData.uhrzeit} | K1201/K2415: <b>${f.headerData.k2415 || DEFAULT_PRUEFPLATZ}</b> | K0008/0: <b>${f.headerData.operatorId || DEFAULT_OPERATOR_ID}</b></div></div><div class="btn-group">${remainingErrors.length > 0 ? `<button class="btn btn-warning" onclick="applyFileMultiFix(${idx})">⚡ ${t.fixBtn} (${remainingErrors.length})</button>` : ''}<button class="btn btn-primary" onclick="openManualCorrectionModal(${idx})">${t.editBtn}</button><button class="btn btn-edit-hdr" onclick="openManualHeaderModal(${idx})">${t.headerBtn}</button><button class="btn btn-outline" onclick="toggleFilePreview(${idx})">${t.previewBtn}</button><button class="btn btn-txt" onclick="downloadSingleTxt(${idx})">${t.txtBtn}</button><button class="btn btn-dfq" onclick="requestDfqExport(${idx})">${t.dfqBtn}</button></div></div><pre class="preview-code" id="previewBox_${idx}"></pre></div>`;
+      }).join('');
+    }
+
+    function toggleFilePreview(idx) {
+      const box = document.getElementById(`previewBox_${idx}`);
+      if (!box) return;
+      if (box.style.display === 'block') { box.style.display = 'none'; }
+      else {
+        const file = loadedFiles[idx];
+        if (file) box.textContent = buildHeaderString(file.headerData) + buildFileBody(file);
+        box.style.display = 'block';
+      }
+    }
+
+    function openManualCorrectionModal(idx) {
+      editingFileIdx = idx;
+      const f = loadedFiles[idx];
+      if (!f) return;
+      document.getElementById('corrModalFileName').innerText = f.name;
+      const tbody = document.getElementById('corrModalTableBody');
+      tbody.innerHTML = "";
+      f.parsedItems.forEach((item, iIdx) => {
+        const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+        const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+        const isErr = item.akt > maxTol || item.akt < minTol;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td style="text-align:center;"><input type="checkbox" id="item_en_${iIdx}" ${item.enabled !== false ? 'checked' : ''}></td><td><strong>${item.megn}</strong></td><td><input type="text" id="item_desc_${iIdx}" value="${item.desc}" style="width:110px;"></td><td>${item.nevl.toFixed(4)}</td><td>${minTol.toFixed(4)} ... ${maxTol.toFixed(4)}</td><td style="${isErr ? 'color:var(--danger);font-weight:bold;' : ''}">${item.origAkt.toFixed(4)}</td><td><input type="number" step="0.0001" id="item_val_${iIdx}" value="${item.akt.toFixed(4)}" style="width:100px;font-weight:bold;"></td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('correctionModal').classList.add('active');
+    }
+
+    document.getElementById('btnCorrCancel').addEventListener('click', () => { document.getElementById('correctionModal').classList.remove('active'); editingFileIdx = null; });
+    document.getElementById('btnCorrApply').addEventListener('click', () => {
+      if (editingFileIdx === null) return;
+      const f = loadedFiles[editingFileIdx];
+      f.parsedItems.forEach((item, iIdx) => {
+        const chk = document.getElementById(`item_en_${iIdx}`), descInp = document.getElementById(`item_desc_${iIdx}`), valInp = document.getElementById(`item_val_${iIdx}`);
+        if (chk) item.enabled = chk.checked;
+        if (descInp) item.desc = descInp.value.trim() || item.desc;
+        if (valInp && !isNaN(parseFloat(valInp.value))) item.akt = parseFloat(valInp.value);
+      });
+      f.isFixed = !f.parsedItems.some(it => it.enabled !== false && isStillError(it));
+      document.getElementById('correctionModal').classList.remove('active');
+      renderValidatorView(); renderMatrixViews(); renderProductionView();
+      editingFileIdx = null;
     });
-    rows = DEFAULT_ROWS.map(r => ({ ...r }));
-    activeProfile = 'ventil';
-    document.querySelectorAll('.profile-pill').forEach(b => b.classList.toggle('active', b.dataset.profile === activeProfile));
-    saveHeader();
-    renderTable();
-    showToast(t('toastReset'));
-  });
 
-  document.getElementById('btnDownloadDfq').addEventListener('click', () => {
-    const content = buildDfqText();
-    if (!content) { showToast(t('toastEmpty')); return; }
-    const partName = document.getElementById('k1002').value.trim().replace(/\s+/g, '_') || 'Part';
-    const part = document.getElementById('k1001').value.trim() || 'export';
-    const fa = document.getElementById('k1053').value.trim() || '0000';
-    const faPad = fa.replace(/^#/, '').padStart(9, '0');
-    const ts = (document.getElementById('k0004').value.trim() || '').replace('/', '_').replace(/:/g, '_');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${partName}_${part}_${fa}_${faPad}_${ts}.dfq`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    showToast(t('toastDownloaded'));
-  });
+    function isHeaderComplete(h) {
+      return !!(h.teileNr && h.bemerkung && h.teileBez && h.rajzszam && h.megrendelo && h.maschine && h.k2415 && h.k1202 && h.k2406 && h.datum && h.uhrzeit);
+    }
 
-  loadState();
-  applyLang(currentLang);
-  renderTable();
-</script>
+    function refreshPresetSelector() {
+      const sel = document.getElementById('presetSelector');
+      sel.innerHTML = `<option value="">${i18n[currentLang].optPresetDefault}</option>`;
+      try {
+        const presets = JSON.parse(localStorage.getItem('hp_presets') || '{}');
+        Object.keys(presets).sort().forEach(pName => {
+          const opt = document.createElement('option'); opt.value = pName; opt.textContent = pName; sel.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+
+    function saveCurrentAsPreset() {
+      const teileNr = document.getElementById('m_teileNr').value.trim();
+      if (!teileNr) { alert("Adj meg egy cikkszámot!"); return; }
+      const presets = JSON.parse(localStorage.getItem('hp_presets') || '{}');
+      presets[teileNr] = {
+        teileNr, teileBez: document.getElementById('m_teileBez').value.trim(), rajzszam: document.getElementById('m_rajzszam').value.trim(),
+        megrendelo: document.getElementById('m_megrendelo').value.trim(), maschine: document.getElementById('m_maschine').value.trim(),
+        k2415: document.getElementById('m_k2415').value.trim(), k1202: document.getElementById('m_k1202').value.trim(),
+        k2406: document.getElementById('m_k2406').value.trim()
+      };
+      localStorage.setItem('hp_presets', JSON.stringify(presets));
+      refreshPresetSelector();
+      document.getElementById('presetSelector').value = teileNr;
+    }
+
+    function deleteSelectedPreset() {
+      const pName = document.getElementById('presetSelector').value;
+      if (!pName || !confirm(`Törlöd a(z) "${pName}" profilt?`)) return;
+      const presets = JSON.parse(localStorage.getItem('hp_presets') || '{}');
+      delete presets[pName];
+      localStorage.setItem('hp_presets', JSON.stringify(presets));
+      refreshPresetSelector();
+    }
+
+    function loadPreset(pName) {
+      const p = JSON.parse(localStorage.getItem('hp_presets') || '{}')[pName];
+      if (!p) return;
+      ['teileNr', 'teileBez', 'rajzszam', 'megrendelo', 'maschine', 'k2415', 'k1202', 'k2406'].forEach(k => {
+        if (p[k] && document.getElementById(`m_${k}`)) document.getElementById(`m_${k}`).value = p[k];
+      });
+    }
+
+    function openManualHeaderModal(idx) {
+      pendingFileIdx = idx;
+      const file = loadedFiles[idx];
+      if (!file) return;
+      document.getElementById('modalTitleText').innerText = i18n[currentLang].hdrModalTitle;
+      openHeaderModal(file);
+    }
+
+    function requestDfqExport(idx) {
+      const file = loadedFiles[idx];
+      if (!file) return;
+      if (!isHeaderComplete(file.headerData)) { pendingFileIdx = idx; openHeaderModal(file); }
+      else triggerDfqDownload(file);
+    }
+
+    function openHeaderModal(file) {
+      const h = file.headerData;
+      document.getElementById('modalFileName').innerText = file.name;
+      refreshPresetSelector();
+      document.getElementById('m_teileNr').value = h.teileNr || "";
+      document.getElementById('m_bemerkung').value = h.bemerkung || "";
+      document.getElementById('m_teileBez').value = h.teileBez || "";
+      document.getElementById('m_rajzszam').value = h.rajzszam || "";
+      document.getElementById('m_megrendelo').value = h.megrendelo || "1120602";
+      document.getElementById('m_maschine').value = h.maschine || "PROM";
+      document.getElementById('m_k2415').value = h.k2415 || DEFAULT_PRUEFPLATZ;
+      document.getElementById('m_k1202').value = h.k1202 || "OI543";
+      document.getElementById('m_k2406').value = h.k2406 || "Carl Zeiss Oberkochen";
+      document.getElementById('m_datum').value = h.datum || "15.12.2026";
+      document.getElementById('m_uhrzeit').value = h.uhrzeit || "17:39:59";
+      document.getElementById('headerModal').classList.add('active');
+    }
+
+    document.getElementById('btnModalCancel').addEventListener('click', () => { document.getElementById('headerModal').classList.remove('active'); pendingFileIdx = null; });
+
+    function saveHeaderFromModal() {
+      if (pendingFileIdx === null) return false;
+      const baseBemerkung = document.getElementById('m_bemerkung').value.trim();
+      const baseUhrzeit = document.getElementById('m_uhrzeit').value.trim();
+      const shared = {
+        teileNr: document.getElementById('m_teileNr').value.trim(),
+        teileBez: document.getElementById('m_teileBez').value.trim(),
+        rajzszam: document.getElementById('m_rajzszam').value.trim(),
+        megrendelo: document.getElementById('m_megrendelo').value.trim(),
+        maschine: document.getElementById('m_maschine').value.trim(),
+        k2415: document.getElementById('m_k2415').value.trim() || DEFAULT_PRUEFPLATZ,
+        k1202: document.getElementById('m_k1202').value.trim(),
+        k2406: document.getElementById('m_k2406').value.trim(),
+        datum: document.getElementById('m_datum').value.trim()
+      };
+      loadedFiles.forEach((file, index) => {
+        Object.assign(file.headerData, shared);
+        const offset = index - pendingFileIdx;
+        file.headerData.bemerkung = offset === 0 ? baseBemerkung : incrementNestCode(baseBemerkung, offset);
+        file.headerData.uhrzeit = addSecondsToTime(baseUhrzeit, offset * TIME_OFFSET_SECONDS);
+      });
+      renderValidatorView(); renderMatrixViews(); renderProductionView();
+      return true;
+    }
+
+    document.getElementById('btnModalSaveOnly').addEventListener('click', () => {
+      if (saveHeaderFromModal()) { document.getElementById('headerModal').classList.remove('active'); pendingFileIdx = null; }
+    });
+
+    document.getElementById('btnModalSaveAndDownload').addEventListener('click', () => {
+      const fileToDownload = loadedFiles[pendingFileIdx];
+      if (saveHeaderFromModal()) {
+        document.getElementById('headerModal').classList.remove('active');
+        pendingFileIdx = null;
+        if (fileToDownload) triggerDfqDownload(fileToDownload);
+      }
+    });
+
+    function formatFa9Digit(orderNo) {
+      const digits = String(orderNo || "").replace(/\D/g, "");
+      if (!digits) return "#000000000";
+      return "#" + digits.slice(-9).padStart(9, "0");
+    }
+
+    function buildDfqString(file) {
+      const h = file.headerData;
+      let d = h.datum || "15.12.2026";
+      const u = h.uhrzeit || "17:39:59";
+      if (d.includes("-")) {
+        const p = d.split("-");
+        if (p.length === 3) d = `${p[2].padStart(2, '0')}.${p[1].padStart(2, '0')}.${p[0]}`;
+      }
+
+      const activeItems = file.parsedItems.filter(it => it.enabled !== false);
+      const pruefplatz = (h.k2415 || DEFAULT_PRUEFPLATZ).trim();
+      const k1202Val = (h.k1202 || "OI543").trim();
+      const k2406Val = (h.k2406 || "Carl Zeiss Oberkochen").trim();
+      const operatorId = (h.operatorId || DEFAULT_OPERATOR_ID).trim();
+      const ts = `${d}/${u}`;
+      const faTag = formatFa9Digit(h.megrendelo);
+
+      const lines = [
+        `K0100 ${activeItems.length}`,
+        `K1001 ${h.teileNr.trim()}`,
+        `K1002 ${h.bemerkung.trim()}`,
+        `K1003 ${h.teileBez.trim()}`,
+        `K1004 `,
+        `K1007 `,
+        `K1041 ${h.rajzszam.trim()}`,
+        `K1053 ${h.megrendelo.trim()}`,
+        `K1081 ${h.maschine.trim()}`,
+        `K1086 `,
+        `K1101 `,
+        `K1201 ${pruefplatz}`,
+        `K1202 ${k1202Val}`,
+        `K1301 2`,
+        `K1900 `,
+        `K2001/0 `,
+        `K2004/0 0`,
+        `K2005/0 3`,
+        `K2007/0 `,
+        `K2011/0 `,
+        `K2013/0 0.0001`,
+        `K2022/0 4`,
+        `K2142/0 mm`,
+        `K2301/0 `,
+        `K2302/0 `,
+        `K2303/0 `,
+        `K2306/0 `,
+        `K2342/0 ${h.teileNr.trim()}_Program_1_szeriaprogram`,
+        `K2343/0 2023. január 28.   8`,
+        `K2344/0 Master`,
+        `K2415/0 ${pruefplatz}`,
+        `K2402/0 ${k1202Val}`,
+        `K2406/0 ${k2406Val}`,
+        `K8500/0 `
+      ];
+
+      activeItems.forEach((item, idx) => {
+        const i = idx + 1;
+        const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(6);
+        const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(6);
+        lines.push(
+          `K2001/${i} ${i}`,
+          `K2002/${i} ${item.megn}`,
+          `K2003/${i} ${item.desc}`,
+          `K2008/${i} `,
+          `K2009/${i} ${item.k2009}`,
+          `K2030/${i} `,
+          `K2031/${i} `,
+          `K2100/${i} ${item.nevl.toFixed(6)}`,
+          `K2101/${i} ${item.nevl.toFixed(7)}`,
+          `K2110/${i} ${minTol.toFixed(6)}`,
+          `K2111/${i} ${maxTol.toFixed(6)}`,
+          `K2112/${i} ${item.atur.toFixed(7)}`,
+          `K2113/${i} ${item.ftur.toFixed(7)}`,
+          `K2120/${i} ${item.k2120}`,
+          `K2121/${i} 1`,
+          `K2130/${i} `,
+          `K2131/${i} `,
+          `K2141/${i} `,
+          `K2151/${i} ${Math.abs(maxTol - minTol).toFixed(6)}`,
+          `K2213/${i} ${item.akt.toFixed(7)}`
+        );
+      });
+
+      const DC4 = String.fromCharCode(20);
+      const SI  = String.fromCharCode(15);
+
+      const dataRow = activeItems.map((item, idx) => {
+        if (idx === 0) {
+          return `${item.akt.toFixed(7)}${DC4}0${DC4}${ts}${DC4}${DC4}${faTag}${SI}`;
+        }
+        return `${item.akt.toFixed(7)}${DC4}0${DC4}${ts}${SI}`;
+      }).join("");
+
+      lines.push(
+        dataRow,
+        `K0004/0 ${ts}`,
+        `K0008/0 ${operatorId}`,
+        `K0009/0 `
+      );
+
+      return lines.join("\r\n") + "\r\n";
+    }
+
+    function getStandardDfqFileName(file) {
+      const h = file.headerData;
+      const cleanPart = (h.teileNr || "30004341").replace(/[^a-zA-Z0-9_-]/g, "");
+      const cleanOrder = (h.megrendelo || "1120602").replace(/[^a-zA-Z0-9_-]/g, "");
+      const cleanFa9 = formatFa9Digit(h.megrendelo).replace("#", "");
+      const datePart = (h.datum || "15.12.2026").replace(/[^0-9.]/g, "");
+      const timePart = (h.uhrzeit || "17:39:59").replace(/:/g, "_");
+      return `Krake_${cleanPart}_${cleanOrder}_${cleanFa9}_${datePart}_${timePart}.DFQ`;
+    }
+
+    function triggerDfqDownload(file) {
+      const dfqText = buildDfqString(file);
+      const bytes = new Uint8Array(dfqText.length);
+      for (let i = 0; i < dfqText.length; i++) bytes[i] = dfqText.charCodeAt(i) & 0xFF;
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = getStandardDfqFileName(file);
+      a.click();
+    }
+
+    function downloadSingleTxt(idx) {
+      const file = loadedFiles[idx];
+      if (!file) return;
+      const blob = new Blob([buildHeaderString(file.headerData) + buildFileBody(file)], { type: 'text/plain;charset=windows-1250' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `JAVITOTT_${file.name.replace(/\.(pdf|dfq)$/i, '.txt')}`;
+      a.click();
+    }
+
+    document.getElementById('btnDownloadAllTxt').addEventListener('click', async () => {
+      if (!loadedFiles.length) return;
+      const zip = new JSZip();
+      loadedFiles.forEach(file => zip.file(`JAVITOTT_${file.name.replace(/\.(pdf|dfq)$/i, '.txt')}`, buildHeaderString(file.headerData) + buildFileBody(file)));
+      const content = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = "JAVITOTT_TXT_Jegyzokonyvek.zip";
+      a.click();
+    });
+
+    document.getElementById('btnDownloadAllDfq').addEventListener('click', async () => {
+      const missingFiles = loadedFiles.filter(f => !isHeaderComplete(f.headerData));
+      if (missingFiles.length > 0) { alert(`Figyelem! ${missingFiles.length} fájlnál hiányoznak a kötelező adatok.`); return; }
+      const zip = new JSZip();
+      loadedFiles.forEach(file => {
+        const dfqText = buildDfqString(file);
+        const bytes = new Uint8Array(dfqText.length);
+        for (let i = 0; i < dfqText.length; i++) bytes[i] = dfqText.charCodeAt(i) & 0xFF;
+        zip.file(getStandardDfqFileName(file), bytes);
+      });
+      const content = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = "DFQ_Jegyzokonyvek_Csomag.zip";
+      a.click();
+    });
+
+    let excelHeadersGlobal = [], excelRowsGlobal = [];
+
+    function renderMatrixViews() {
+      const t = i18n[currentLang];
+      if (!loadedFiles.length) { document.getElementById('excelTableWrapper').style.display = 'none'; return; }
+      const eHead = document.getElementById('excelTableHead'), eBody = document.getElementById('excelTableBody');
+      const metaData = {}, megnSet = new Set();
+
+      loadedFiles.forEach(file => file.parsedItems.forEach(item => {
+        if (item.enabled !== false) {
+          megnSet.add(item.megn);
+          if (!metaData[item.megn]) {
+            const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+            const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+            metaData[item.megn] = { nevl: item.nevl.toFixed(4), ftur: (item.ftur >= 0 ? "+" : "") + item.ftur.toFixed(4), atur: (item.atur >= 0 ? "+" : "") + item.atur.toFixed(4), minTol: minTol.toFixed(4), maxTol: maxTol.toFixed(4) };
+          }
+        }
+      }));
+
+      const megnLista = Array.from(megnSet).sort(naturalCompare);
+      eHead.innerHTML = `<tr><th class="megn-col">${t.thItem}</th><th class="tol-col">${t.thNom}</th><th class="tol-col">${t.thTolPlus}</th><th class="tol-col">${t.thTolMinus}</th><th class="tol-col">${t.thMin}</th><th class="tol-col">${t.thMax}</th>${loadedFiles.map((f, i) => `<th>F${i + 1}<br><span style="font-size:10px;">${f.headerData.bemerkung || `F${i + 1}`}</span></th>`).join('')}</tr>`;
+      excelHeadersGlobal = [t.thItem, t.thNom, t.thTolPlus, t.thTolMinus, t.thMin, t.thMax, ...loadedFiles.map((f, i) => f.headerData.bemerkung || `F${i + 1}`)];
+      excelRowsGlobal = [];
+      eBody.innerHTML = "";
+
+      megnLista.forEach(megn => {
+        const m = metaData[megn] || { nevl: "-", ftur: "-", atur: "-", minTol: "-", maxTol: "-" };
+        const rowExport = [megn, m.nevl, m.ftur, m.atur, m.minTol, m.maxTol];
+        const eTr = document.createElement('tr');
+        eTr.innerHTML = `<td class="megn-col">${megn}</td><td class="tol-col">${m.nevl}</td><td class="tol-col">${m.ftur}</td><td class="tol-col">${m.atur}</td><td class="tol-col">${m.minTol}</td><td class="tol-col">${m.maxTol}</td>`;
+        loadedFiles.forEach(file => {
+          const item = file.parsedItems.find(it => it.megn === megn && it.enabled !== false);
+          const eTd = document.createElement('td');
+          if (item) {
+            eTd.innerHTML = `<b style="${isStillError(item) ? 'color:var(--danger);' : ''}">${item.akt.toFixed(3)}</b>`;
+            rowExport.push(parseFloat(item.akt.toFixed(3)));
+          } else { eTd.textContent = "-"; rowExport.push(""); }
+          eTr.appendChild(eTd);
+        });
+        eBody.appendChild(eTr);
+        excelRowsGlobal.push(rowExport);
+      });
+      document.getElementById('excelTableWrapper').style.display = 'block';
+    }
+
+    document.getElementById('btnExportExcel').addEventListener('click', () => {
+      if (!excelRowsGlobal.length) return;
+      const ws = XLSX.utils.aoa_to_sheet([excelHeadersGlobal, ...excelRowsGlobal]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Mérési Mátrix");
+      XLSX.writeFile(wb, `${loadedFiles[0]?.headerData?.teileNr || "Meresi_Adatok"}_Meresi_Matrix.xlsx`);
+    });
+
+    document.getElementById('btnCopyClipboard').addEventListener('click', () => {
+      if (!excelRowsGlobal.length) return;
+      const tsvText = [excelHeadersGlobal.join("\t"), ...excelRowsGlobal.map(r => r.join("\t"))].join("\r\n");
+      navigator.clipboard.writeText(tsvText).then(() => alert("✅ Vágólapra másolva!"));
+    });
+
+    function filterHeatmap() {
+      const q = document.getElementById('heatmapSearch').value.toLowerCase().trim();
+      const nokOnly = document.getElementById('heatmapNokOnly').checked;
+      document.querySelectorAll('#prodHeatmapBody tr').forEach(r => {
+        const itemText = r.querySelector('.megn-col')?.textContent.toLowerCase() || "";
+        const hasErr = r.getAttribute('data-has-error') === 'true';
+        r.style.display = ((q && !itemText.includes(q)) || (nokOnly && !hasErr)) ? "none" : "";
+      });
+    }
+
+    function printSetterWorksheet() {
+      if (!loadedFiles.length) return;
+      const t = i18n[currentLang];
+      const firstHdr = loadedFiles[0].headerData;
+      document.getElementById('printDate').textContent = `${firstHdr.datum || ''} ${firstHdr.uhrzeit || ''}`;
+      document.getElementById('printPartNr').textContent = `${firstHdr.teileNr || ''} (${firstHdr.teileBez || ''})`;
+      const deltaList = [];
+      loadedFiles.forEach((file, i) => {
+        const nestName = file.headerData.bemerkung || `F${i + 1}`;
+        file.parsedItems.forEach(item => {
+          if (item.enabled !== false && isStillError(item)) {
+            const delta = +(item.akt - item.nevl).toFixed(4);
+            const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+            const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+            const isOver = item.akt > maxTol;
+            deltaList.push({ nest: `F${i + 1} (${nestName})`, megn: item.megn, desc: item.desc, akt: item.akt.toFixed(4), nevl: item.nevl.toFixed(4), delta: (delta >= 0 ? "+" : "") + delta.toFixed(4), diff: isOver ? `+${(item.akt - maxTol).toFixed(4)} mm ${t.overMax}` : `${(item.akt - minTol).toFixed(4)} mm ${t.underMin}` });
+          }
+        });
+      });
+      document.getElementById('printDeltaTableWrapper').innerHTML = deltaList.length === 0
+        ? `<div style='padding:20px;font-weight:bold;color:green;border:2px solid green;'>${t.printOkMsg}</div>`
+        : `<table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#f1f5f9;"><th>${t.thNestPrint}</th><th>${t.thItem}</th><th>${t.thDesc}</th><th>${t.thValPrint}</th><th>${t.thNom}</th><th>${t.thDeltaPrint}</th><th>${t.thAdjPrint}</th></tr></thead><tbody>${deltaList.map(d => `<tr><td>${d.nest}</td><td>${d.megn}</td><td>${d.desc}</td><td>${d.akt}</td><td>${d.nevl}</td><td>${d.delta} mm</td><td>${d.diff}</td></tr>`).join('')}</tbody></table>`;
+      window.print();
+    }
+
+    function renderProductionView() {
+      const t = i18n[currentLang];
+      const nestCardsContainer = document.getElementById('prodNestCards');
+      const accProdDelta = document.getElementById('accProdDelta');
+      const deltaCardsContainer = document.getElementById('prodDeltaCards');
+      const heatmapWrapper = document.getElementById('prodHeatmapWrapper');
+      const heatmapHead = document.getElementById('prodHeatmapHead');
+      const heatmapBody = document.getElementById('prodHeatmapBody');
+
+      if (!loadedFiles.length) {
+        nestCardsContainer.innerHTML = `<div class='alert-box warning' style='grid-column:1/-1;'>${t.emptyMsg}</div>`;
+        accProdDelta.style.display = "none"; heatmapWrapper.style.display = "none"; return;
+      }
+
+      const deltaList = [];
+      nestCardsContainer.innerHTML = loadedFiles.map((file, i) => {
+        const errors = file.parsedItems.filter(it => it.enabled !== false && isStillError(it));
+        const nestName = file.headerData.bemerkung || `F${i + 1}`;
+        errors.forEach(item => {
+          const delta = +(item.akt - item.nevl).toFixed(4);
+          const maxTol = item.maxTolAbs !== undefined ? item.maxTolAbs : +(item.nevl + item.ftur).toFixed(4);
+          const minTol = item.minTolAbs !== undefined ? item.minTolAbs : +(item.nevl + item.atur).toFixed(4);
+          const isOver = item.akt > maxTol;
+          deltaList.push({ nest: `F${i + 1} (${nestName})`, megn: item.megn, akt: item.akt.toFixed(4), nevl: item.nevl.toFixed(4), delta: (delta >= 0 ? "+" : "") + delta.toFixed(4), status: isOver ? t.statusOver : t.statusUnder, diff: isOver ? `+${(item.akt - maxTol).toFixed(4)} mm ${t.overMax}` : `${(item.akt - minTol).toFixed(4)} mm ${t.underMin}` });
+        });
+        return `<div class="nest-card ${errors.length === 0 ? 'ok' : 'nok'}"><div class="nest-card-title">F${i + 1}</div><div style="font-size:11px;color:#64748b;font-weight:bold;margin-top:2px;">${nestName}</div><div class="nest-card-badge">${errors.length === 0 ? t.statusOk : `${t.statusNok} (${errors.length})`}</div></div>`;
+      }).join('');
+
+      if (deltaList.length > 0) {
+        deltaCardsContainer.innerHTML = deltaList.map(d => `<div class="delta-card"><strong>${d.nest} &bull; ${t.thItem}: ${d.megn}</strong> — ${d.status}<div>${t.thOrig}: <b>${d.akt}</b> | ${t.thNom}: <b>${d.nevl}</b> &rarr; &Delta;: <b>${d.delta} mm</b></div><div style="color:#b91c1c;font-weight:bold;">${d.diff}</div></div>`).join('');
+        accProdDelta.style.display = "block";
+      } else { accProdDelta.style.display = "none"; }
+
+      const megnSet = new Set();
+      loadedFiles.forEach(f => f.parsedItems.forEach(it => { if (it.enabled !== false) megnSet.add(it.megn); }));
+      const megnLista = Array.from(megnSet).sort(naturalCompare);
+      heatmapHead.innerHTML = `<tr><th class="megn-col">${t.thItem}</th>${loadedFiles.map((f, i) => `<th>F${i + 1}</th>`).join('')}</tr>`;
+      heatmapBody.innerHTML = "";
+
+      megnLista.forEach(megn => {
+        const tr = document.createElement('tr');
+        let rowHasError = false;
+        let rowCells = `<td class="megn-col">${megn}</td>`;
+        loadedFiles.forEach(file => {
+          const item = file.parsedItems.find(it => it.megn === megn && it.enabled !== false);
+          if (!item) { rowCells += `<td>-</td>`; return; }
+          const isErr = isStillError(item), isNear = isNearToleranceBorder(item);
+          if (isErr) rowHasError = true;
+          const bg = isErr ? "#fecaca" : (isNear ? "#fef08a" : "#dcfce7");
+          const fg = isErr ? "#991b1b" : (isNear ? "#854d0e" : "#166534");
+          rowCells += `<td style="background-color:${bg};color:${fg};font-weight:bold;">${item.akt.toFixed(3)}</td>`;
+        });
+        tr.innerHTML = rowCells;
+        tr.setAttribute('data-has-error', rowHasError ? 'true' : 'false');
+        heatmapBody.appendChild(tr);
+      });
+      heatmapWrapper.style.display = "block";
+      filterHeatmap();
+    }
+
+    applyLanguage();
+  </script>
 </body>
 </html>
