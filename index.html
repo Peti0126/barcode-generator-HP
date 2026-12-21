@@ -20,8 +20,6 @@
       --green: #16a34a;
       --green-hover: #15803d;
       --green-soft: #dcfce7;
-      --amber: #d97706;
-      --amber-soft: #fef3c7;
       --rose: #e11d48;
       --rose-soft: #ffe4e6;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
@@ -317,8 +315,8 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP DFQ Generator 2026 <span class="badge">v6 • Többsoros Ventilelement</span></h1>
-      <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Ventilelement K-mezők & tételek • 3. Valódi DC4/SI .DFQ letöltés</div>
+      <h1>HP DFQ Generator 2026 <span class="badge">v7 • Auto FA Sync</span></h1>
+      <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Egyszeri K1053 FA-szám (auto #000...) • 3. Valódi DC4/SI .DFQ letöltés</div>
     </div>
     <div class="header-right">
       <div class="lang-switch" role="group" aria-label="Language switcher">
@@ -333,7 +331,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".dfq,.dfd,.pdf,.txt" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt</div>
-    <div class="dz-sub" data-i18n="dzSub">Alapértelmezett: pontos Ventilelement_106694 K-mezők többsoros elrendezésben (valódi DC4 / SI + #001121751 + K0009/0)</div>
+    <div class="dz-sub" data-i18n="dzSub">A K1053 FA-számot elég egyszer beírni — a mérési sorban automatikusan 9 jegyű #00... formátumban frissül</div>
   </div>
 
   <div class="controls">
@@ -361,13 +359,12 @@
     <div class="k-grid">
       <div class="field"><label>K1001 — Cikkszám</label><input type="text" id="k1001" /></div>
       <div class="field"><label>K1002 — Megnevezés</label><input type="text" id="k1002" /></div>
-      <div class="field"><label>K1053 — FA-szám</label><input type="text" id="k1053" /></div>
+      <div class="field"><label>K1053 — FA-szám (auto #)</label><input type="text" id="k1053" /></div>
       <div class="field"><label>K1081 — Részleg</label><input type="text" id="k1081" /></div>
       <div class="field"><label>K1802 — Vizsgálat</label><input type="text" id="k1802" /></div>
       <div class="field"><label>K2415 — Mérőhely</label><input type="text" id="k2415" /></div>
       <div class="field"><label>K0008/0 — Kezelő ID</label><input type="text" id="k0008" /></div>
       <div class="field"><label>K0004/0 — Dátum / Idő</label><input type="text" id="k0004" /></div>
-      <div class="field"><label>FA / Charge (#001121751)</label><input type="text" id="faCharge" /></div>
       <div class="field"><label>Tizedesjegyek (K2022)</label><input type="number" id="k2022" value="3" min="1" max="7" /></div>
     </div>
   </div>
@@ -410,10 +407,10 @@
 <script>
   const I18N = {
     hu: {
-      subtitle: '1. DFQ / PDF / TXT behúzása • 2. Ventilelement K-mezők & tételek • 3. Valódi DC4/SI .DFQ letöltés',
+      subtitle: '1. DFQ / PDF / TXT behúzása • 2. Egyszeri K1053 FA-szám (auto #000...) • 3. Valódi DC4/SI .DFQ letöltés',
       devCredit: 'Fejlesztő: Horváth Péter © 2026',
       dzTitle: 'Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt',
-      dzSub: 'Alapértelmezett: pontos Ventilelement_106694 K-mezők többsoros elrendezésben (valódi DC4 / SI + #001121751 + K0009/0)',
+      dzSub: 'A K1053 FA-számot elég egyszer beírni — a mérési sorban automatikusan 9 jegyű #00... formátumban frissül',
       lblProfile: 'Sablon:',
       fmtMulti: 'Többsoros (.DFQ soronként)',
       fmtSingle: 'Egysoros (szóközös .DFQ)',
@@ -430,10 +427,10 @@
       toastReset: 'Minta visszaállítva!'
     },
     de: {
-      subtitle: '1. DFQ / PDF / TXT einlesen • 2. Ventilelement K-Felder & Merkmale • 3. Echte DC4/SI .DFQ herunterladen',
+      subtitle: '1. DFQ / PDF / TXT einlesen • 2. Einmalige K1053 FA-Nr. (auto #000...) • 3. Echte DC4/SI .DFQ herunterladen',
       devCredit: 'Entwickler: Péter Horváth © 2026',
       dzTitle: 'Hier klicken oder .DFQ, .TXT oder .PDF Messdatei hineinziehen',
-      dzSub: 'Standard: exakte Ventilelement_106694 K-Felder mehrzeilig (echte DC4 / SI + #001121751 + K0009/0)',
+      dzSub: 'K1053 FA-Nr. nur einmal eingeben — in der Messzeile automatisch 9-stellig als #00... aktualisiert',
       lblProfile: 'Vorlage:',
       fmtMulti: 'Mehrzeilig (.DFQ pro Zeile)',
       fmtSingle: 'Einzeilig (Leerzeichen .DFQ)',
@@ -450,10 +447,10 @@
       toastReset: 'Vorlage zurückgesetzt!'
     },
     en: {
-      subtitle: '1. Drop DFQ / PDF / TXT • 2. Ventilelement K-Fields • 3. Real DC4/SI .DFQ Download',
+      subtitle: '1. Drop DFQ / PDF / TXT • 2. Single K1053 FA No. (auto #000...) • 3. Real DC4/SI .DFQ Download',
       devCredit: 'Developer: Péter Horváth © 2026',
       dzTitle: 'Click here or drag & drop a .DFQ, .TXT, or .PDF file',
-      dzSub: 'Default: exact Ventilelement_106694 K-fields multi-line (real DC4 / SI + #001121751 + K0009/0)',
+      dzSub: 'Enter K1053 FA No. once — automatically synced as 9-digit #00... in the measurement line',
       lblProfile: 'Template:',
       fmtMulti: 'Multi-line (.DFQ per line)',
       fmtSingle: 'Single-line (space-separated .DFQ)',
@@ -472,20 +469,19 @@
   };
 
   let currentLang = localStorage.getItem('hp_dfq_lang') || 'hu';
-  let activeProfile = localStorage.getItem('hp_dfq_profile_v7') || 'ventil';
+  let activeProfile = localStorage.getItem('hp_dfq_profile_v8') || 'ventil';
   let rows = [];
   let draggedId = null;
 
   const DEFAULT_HEADER = {
     k1001: '106694',
     k1002: 'Ventilelement',
-    k1053: '13',
+    k1053: '1121751',
     k1081: 'PROM',
     k1802: 'Serie',
     k2415: 'PSM-ST',
     k0008: '5228',
     k0004: '04.12.2026/09:05:23',
-    faCharge: '001121751',
     k2022: '3',
     outFormat: 'multiline'
   };
@@ -514,7 +510,7 @@
     zeiss:  { outFormat: 'multiline', k2022: 4 }
   };
 
-  const headerIds = ['k1001','k1002','k1053','k1081','k1802','k2415','k0008','k0004','faCharge','k2022','outFormat'];
+  const headerIds = ['k1001','k1002','k1053','k1081','k1802','k2415','k0008','k0004','k2022','outFormat'];
 
   function t(key, vars = {}) {
     let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.hu[key] || key;
@@ -544,17 +540,17 @@
   function saveHeader() {
     const obj = {};
     headerIds.forEach(id => obj[id] = document.getElementById(id).value);
-    localStorage.setItem('hp_dfq_header_v7', JSON.stringify(obj));
-    localStorage.setItem('hp_dfq_profile_v7', activeProfile);
+    localStorage.setItem('hp_dfq_header_v8', JSON.stringify(obj));
+    localStorage.setItem('hp_dfq_profile_v8', activeProfile);
   }
 
   function saveRows() {
-    localStorage.setItem('hp_dfq_rows_v7', JSON.stringify(rows));
+    localStorage.setItem('hp_dfq_rows_v8', JSON.stringify(rows));
   }
 
   function loadState() {
     try {
-      const savedH = JSON.parse(localStorage.getItem('hp_dfq_header_v7') || '{}');
+      const savedH = JSON.parse(localStorage.getItem('hp_dfq_header_v8') || '{}');
       headerIds.forEach(id => {
         if (savedH[id] !== undefined) document.getElementById(id).value = savedH[id];
         else if (DEFAULT_HEADER[id] !== undefined) document.getElementById(id).value = DEFAULT_HEADER[id];
@@ -562,7 +558,7 @@
     } catch (e) {}
 
     try {
-      const savedR = JSON.parse(localStorage.getItem('hp_dfq_rows_v7') || 'null');
+      const savedR = JSON.parse(localStorage.getItem('hp_dfq_rows_v8') || 'null');
       rows = (Array.isArray(savedR) && savedR.length) ? savedR : DEFAULT_ROWS.map(r => ({ ...r }));
     } catch (e) {
       rows = DEFAULT_ROWS.map(r => ({ ...r }));
@@ -599,7 +595,6 @@
     const k2415 = document.getElementById('k2415').value.trim();
     const k0008 = document.getElementById('k0008').value.trim();
     const k0004 = document.getElementById('k0004').value.trim() || '04.12.2026/09:05:23';
-    const faRaw = document.getElementById('faCharge').value.trim() || k1053;
 
     const tokens = [];
 
@@ -646,11 +641,11 @@
       tokens.push(`K2142/${n} ${r.unit || 'mm'}`);
     });
 
-    // Mérési érték sor valódi DC4 (\x14) és SI (\x0f) elválasztókkal, dupla 0 nélkül
+    // Mérési érték sor: MINDIG a K1053-ból képezi a 9 jegyű #00... FA-számot!
     const DC4 = String.fromCharCode(0x14);
     const SI  = String.fromCharCode(0x0f);
     const vals = rows.map(r => (r.val !== '' && r.val !== undefined) ? fmt(r.val, dec) : fmt(r.nom || 0, dec));
-    const faPadded = faRaw ? '#' + faRaw.replace(/^#/, '').padStart(9, '0') : '';
+    const faPadded = k1053 ? '#' + k1053.replace(/^#/, '').padStart(9, '0') : '';
     const measLine = vals.map((v, i) =>
       i === 0
         ? `${v}${DC4}0${DC4}${k0004}${DC4}${DC4}${faPadded}`
