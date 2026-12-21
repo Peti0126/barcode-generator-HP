@@ -40,13 +40,12 @@
     }
 
     .container {
-      max-width: 1580px;
+      max-width: 1640px;
       width: 100%;
       margin: 0 auto;
       flex: 1;
     }
 
-    /* HP Metrology Suite stílusú fejléc */
     header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -60,10 +59,12 @@
       box-shadow: var(--shadow);
       margin-bottom: 18px;
     }
+
     .brand-block h1 {
       font-size: 1.38rem;
       font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.01em;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -81,6 +82,7 @@
       color: var(--muted);
       margin-top: 2px;
     }
+
     .header-right {
       display: flex;
       flex-wrap: wrap;
@@ -111,8 +113,8 @@
       align-items: center;
       gap: 4px;
     }
-    .lang-btn small { font-size: 0.64rem; opacity: 0.75; }
-    .lang-btn:hover { background: #e2e8f0; }
+    .lang-btn small { font-size: 0.64rem; opacity: 0.75; font-weight: 600; }
+    .lang-btn:hover { background: #e2e8f0; color: var(--text); }
     .lang-btn.active { background: var(--accent); color: #ffffff; }
     .lang-btn.active small { opacity: 0.95; }
 
@@ -123,12 +125,11 @@
       white-space: nowrap;
     }
 
-    /* Dropzone */
     .dropzone {
       border: 1.5px dashed #38bdf8;
       background: #f0f9ff;
       border-radius: 12px;
-      padding: 24px 20px;
+      padding: 26px 20px;
       text-align: center;
       cursor: pointer;
       transition: 0.2s ease;
@@ -138,24 +139,31 @@
       border-color: var(--accent);
       background: #e0f2fe;
     }
-    .dropzone .dz-title { color: var(--accent); font-size: 1.02rem; font-weight: 700; }
-    .dropzone .dz-sub { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
+    .dropzone .dz-title {
+      color: var(--accent);
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    .dropzone .dz-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
 
-    /* Sablon & vezérlősáv */
-    .toolbar {
+    .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
       background: var(--panel);
-      border: 1px solid var(--border);
+      padding: 12px 18px;
       border-radius: 10px;
-      padding: 12px 16px;
+      border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
-    .toolbar-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .control-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .profile-pill {
       background: #f8fafc;
@@ -190,26 +198,25 @@
       gap: 6px;
     }
     button.btn:hover { background: var(--accent-hover); }
-    button.btn-green { background: var(--green); }
-    button.btn-green:hover { background: var(--green-hover); }
-    button.btn-secondary {
+    button.xml-btn { background: var(--green); font-size: 0.88rem; padding: 8px 16px; }
+    button.xml-btn:hover { background: var(--green-hover); }
+    button.secondary {
       background: #ffffff;
       border: 1px solid var(--border);
       color: var(--text);
     }
-    button.btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     button.danger {
       background: var(--rose-soft);
       color: var(--rose);
       border: 1px solid #fecdd3;
       padding: 4px 8px;
-      border-radius: 5px;
       font-size: 0.78rem;
+      border-radius: 5px;
       cursor: pointer;
     }
     button.danger:hover { background: var(--rose); color: #ffffff; }
 
-    /* Csak a szükséges fejléc K-mezők */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -257,11 +264,10 @@
       background: #ffffff;
     }
 
-    /* Táblázat */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
-      padding: 7px 8px;
+      padding: 7px 9px;
       text-align: left;
       border-bottom: 1px solid #e2e8f0;
       white-space: nowrap;
@@ -301,8 +307,8 @@
     .cell-input:focus { outline: none; border-color: var(--accent); background: #ffffff; }
     .w-xs { width: 52px; text-align: center; }
     .w-sm { width: 72px; text-align: center; font-family: Consolas, monospace; }
-    .w-num { width: 82px; text-align: right; font-family: Consolas, monospace; }
-    .w-name { width: 210px; font-weight: 600; }
+    .w-num { width: 84px; text-align: right; font-family: Consolas, monospace; }
+    .w-name { width: 220px; font-weight: 600; }
 
     .status-ok {
       display: inline-block;
@@ -339,16 +345,16 @@
       border-radius: 8px;
       font-family: Consolas, monospace;
       font-size: 0.78rem;
-      max-height: 260px;
+      max-height: 280px;
       overflow: auto;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
     footer.site-footer {
-      max-width: 1580px;
+      max-width: 1640px;
       width: 100%;
-      margin: 26px auto 6px auto;
+      margin: 28px auto 6px auto;
       padding-top: 14px;
       border-top: 1px solid #cbd5e1;
       text-align: center;
@@ -379,11 +385,11 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP DFQ Generator 2026 <span class="badge">BabtecQ K-Field Standard</span></h1>
-      <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Tiszta .DFQ generálás</div>
+      <h1>HP DFQ Generator 2026 <span class="badge">DC4 / SI • BabtecQ Ready</span></h1>
+      <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Valódi DC4/SI .DFQ generálás</div>
     </div>
     <div class="header-right">
-      <div class="lang-switch" role="group">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
         <button type="button" class="lang-btn active" data-lang="hu">HU <small>HU</small></button>
         <button type="button" class="lang-btn" data-lang="de">DE <small>DE</small></button>
         <button type="button" class="lang-btn" data-lang="en">EN <small>GB</small></button>
@@ -395,29 +401,27 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".dfq,.dfd,.pdf,.txt" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt</div>
-    <div class="dz-sub" data-i18n="dzSub">Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint</div>
+    <div class="dz-sub" data-i18n="dzSub">Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint (DC4 / SI + K0009/0)</div>
   </div>
 
-  <!-- Sablon profilok + fő gombok -->
-  <div class="toolbar">
-    <div class="toolbar-group">
+  <div class="controls">
+    <div class="control-group">
       <span style="font-size:0.8rem; color:var(--muted); font-weight:700;" data-i18n="lblProfile">Sablon:</span>
       <button type="button" class="profile-pill active" data-profile="zeiss">Zeiss O-Inspect (OI543)</button>
       <button type="button" class="profile-pill" data-profile="ventil">Ventilelement (PROM)</button>
       <button type="button" class="profile-pill" data-profile="werth">Werth VideoCheck-IP</button>
     </div>
-    <div class="toolbar-group">
+    <div class="control-group">
       <select id="outFormat" class="cell-input" style="padding:7px 10px; font-weight:600;">
         <option value="multiline" data-i18n="fmtMulti">Többsoros (.DFQ szabvány)</option>
         <option value="singleline" data-i18n="fmtSingle">Egysoros (szóközös .DFQ)</option>
       </select>
-      <button type="button" class="btn btn-secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új sor</button>
-      <button type="button" class="btn btn-secondary" id="btnClearAll" data-i18n="btnClear">Törlés</button>
-      <button type="button" class="btn btn-green" id="btnDownloadDfq" data-i18n="btnDownload">⬇️ .DFQ letöltése</button>
+      <button type="button" class="btn secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új sor</button>
+      <button type="button" class="btn secondary" id="btnClearAll" data-i18n="btnClear">Törlés</button>
+      <button type="button" class="btn xml-btn" id="btnDownloadDfq" data-i18n="btnDownload">⬇️ .DFQ letöltése</button>
     </div>
   </div>
 
-  <!-- Csak a szükséges fejléc K-mezők -->
   <div class="card">
     <div class="card-title">
       <span data-i18n="hdrTitle">Szükséges DFQ Fejléc (K-mezők)</span>
@@ -439,7 +443,6 @@
     </div>
   </div>
 
-  <!-- Jellemzők táblázata -->
   <div class="card" style="padding:0; overflow:hidden;">
     <div class="table-wrap">
       <table>
@@ -464,9 +467,8 @@
     </div>
   </div>
 
-  <!-- Élő DFQ előnézet -->
   <details class="preview-box" open>
-    <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--muted);" data-i18n="previewTitle">Élő .DFQ fájl előnézet</summary>
+    <summary style="cursor:pointer; font-weight:700; font-size:0.88rem; color:var(--muted);" data-i18n="previewTitle">Élő .DFQ fájl előnézet ([DC4] és [SI] látható jelöléssel)</summary>
     <pre id="dfqPreview"></pre>
   </details>
 </div>
@@ -480,10 +482,10 @@
 <script>
   const I18N = {
     hu: {
-      subtitle: '1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Tiszta .DFQ generálás',
+      subtitle: '1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Valódi DC4/SI .DFQ generálás',
       devCredit: 'Fejlesztő: Horváth Péter © 2026',
       dzTitle: 'Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt',
-      dzSub: 'Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint',
+      dzSub: 'Közvetlenül a BabtecQ-ban működő Werth / Zeiss O-Inspect / Ventilelement K-mező szerkezet szerint (DC4 / SI + K0009/0)',
       lblProfile: 'Sablon:',
       fmtMulti: 'Többsoros (.DFQ szabvány)',
       fmtSingle: 'Egysoros (szóközös .DFQ)',
@@ -491,7 +493,7 @@
       btnClear: 'Törlés',
       btnDownload: '⬇️ .DFQ letöltése',
       hdrTitle: 'Szükséges DFQ Fejléc (K-mezők)',
-      previewTitle: 'Élő .DFQ fájl előnézet',
+      previewTitle: 'Élő .DFQ fájl előnézet ([DC4] és [SI] látható jelöléssel)',
       footerCopyright: '© 2026 Horváth Péter. Saját fejlesztés. A szellemi tulajdon és a forráskód védett.',
       toastLoaded: 'Beolvasva: {n} tétel',
       toastDownloaded: 'DFQ fájl letöltve!',
@@ -499,10 +501,10 @@
       toastEmpty: 'Nincs exportálható tétel!'
     },
     de: {
-      subtitle: '1. DFQ / PDF / TXT einlesen • 2. Erforderliche K-Felder & Merkmale • 3. Saubere .DFQ-Datei erstellen',
+      subtitle: '1. DFQ / PDF / TXT einlesen • 2. Erforderliche K-Felder & Merkmale • 3. Echte DC4/SI .DFQ erstellen',
       devCredit: 'Entwickler: Péter Horváth © 2026',
       dzTitle: 'Hier klicken oder .DFQ, .TXT oder .PDF Messdatei hineinziehen',
-      dzSub: 'Kompatibel mit BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-Feld-Struktur',
+      dzSub: 'Kompatibel mit BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-Feld-Struktur (DC4 / SI + K0009/0)',
       lblProfile: 'Vorlage:',
       fmtMulti: 'Mehrzeilig (.DFQ Standard)',
       fmtSingle: 'Einzeilig (Leerzeichen .DFQ)',
@@ -510,7 +512,7 @@
       btnClear: 'Leeren',
       btnDownload: '⬇️ .DFQ herunterladen',
       hdrTitle: 'Erforderlicher DFQ-Kopf (K-Felder)',
-      previewTitle: 'Live .DFQ Dateivorschau',
+      previewTitle: 'Live .DFQ Dateivorschau (mit sichtbarem [DC4] und [SI])',
       footerCopyright: '© 2026 Péter Horváth. Eigenentwicklung. Geistiges Eigentum und Quellcode sind urheberrechtlich geschützt.',
       toastLoaded: 'Eingelesen: {n} Merkmale',
       toastDownloaded: 'DFQ-Datei heruntergeladen!',
@@ -518,10 +520,10 @@
       toastEmpty: 'Keine Merkmale zum Exportieren!'
     },
     en: {
-      subtitle: '1. Drop DFQ / PDF / TXT • 2. Required K-Fields & Characteristics • 3. Clean .DFQ Generation',
+      subtitle: '1. Drop DFQ / PDF / TXT • 2. Required K-Fields & Characteristics • 3. Real DC4/SI .DFQ Generation',
       devCredit: 'Developer: Péter Horváth © 2026',
       dzTitle: 'Click here or drag & drop a .DFQ, .TXT, or .PDF file',
-      dzSub: 'Built to match your working BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-field format',
+      dzSub: 'Built to match your working BabtecQ Werth / Zeiss O-Inspect / Ventilelement K-field format (DC4 / SI + K0009/0)',
       lblProfile: 'Template:',
       fmtMulti: 'Multi-line (.DFQ standard)',
       fmtSingle: 'Single-line (space-separated .DFQ)',
@@ -529,7 +531,7 @@
       btnClear: 'Clear',
       btnDownload: '⬇️ Download .DFQ',
       hdrTitle: 'Required DFQ Header (K-Fields)',
-      previewTitle: 'Live .DFQ File Preview',
+      previewTitle: 'Live .DFQ File Preview (with visible [DC4] and [SI])',
       footerCopyright: '© 2026 Péter Horváth. Proprietary development. Intellectual property and source code are protected.',
       toastLoaded: 'Loaded: {n} items',
       toastDownloaded: 'DFQ file downloaded!',
@@ -544,9 +546,9 @@
   let draggedId = null;
 
   const PROFILES = {
-    zeiss: { k1081: 'PROM', k1202: 'OI543', k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 4, outFormat: 'multiline' },
-    ventil: { k1081: 'PROM', k1202: '', k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 3, outFormat: 'singleline' },
-    werth: { k1081: 'Werth VideoCheck-IP', k1202: 'M9580', k1802: 'Serie', k2415: 'PSM-HU', k0008: '', k2022: 3, outFormat: 'singleline' }
+    zeiss:  { k1081: 'PROM', k1202: 'OI543', k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 4, outFormat: 'multiline' },
+    ventil: { k1081: 'PROM', k1202: '',      k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 3, outFormat: 'singleline' },
+    werth:  { k1081: 'Werth VideoCheck-IP', k1202: 'M9580', k1802: 'Serie', k2415: 'PSM-HU', k0008: '', k2022: 3, outFormat: 'singleline' }
   };
 
   function t(key, vars = {}) {
@@ -604,12 +606,12 @@
   function saveHeader() {
     const obj = {};
     headerIds.forEach(id => obj[id] = document.getElementById(id).value);
-    localStorage.setItem('hp_dfq_header_v1', JSON.stringify(obj));
+    localStorage.setItem('hp_dfq_header_v2', JSON.stringify(obj));
   }
 
   function loadHeader() {
     try {
-      const saved = JSON.parse(localStorage.getItem('hp_dfq_header_v1') || '{}');
+      const saved = JSON.parse(localStorage.getItem('hp_dfq_header_v2') || '{}');
       headerIds.forEach(id => {
         if (saved[id] !== undefined) document.getElementById(id).value = saved[id];
       });
@@ -678,21 +680,22 @@
       if (r.unit) tokens.push(`K2142/${n} ${r.unit}`);
     });
 
-    // Mért érték sor (ha bármelyik sorban van mért érték)
-    const hasMeasured = rows.some(r => r.val !== '' && r.val !== undefined);
-    if (hasMeasured) {
-      const vals = rows.map(r => (r.val !== '' && r.val !== undefined) ? fmt(r.val) : '');
-      const sep = document.getElementById('outFormat').value === 'multiline' ? '\x140\x14\x0f' : ' ';
-      if (document.getElementById('outFormat').value === 'multiline') {
-        tokens.push(vals.map((v, i) => i === 0 ? `${v}\x140\x14${k0004}\x14\x14${k1053 ? '#' + k1053 : ''}` : `${v}\x140\x14`).join('\x0f') + '\x0f');
-      } else {
-        tokens.push(vals.map((v, i) => i === 0 ? `${v} ${k0004}${k1053 ? ' #' + k1053 : ''}` : v).join(' '));
-      }
-    }
+    // Valódi DC4 (\x14) és SI (\x0f) mérési érték sor (minden esetben bekerül!)
+    const DC4 = String.fromCharCode(0x14);
+    const SI  = String.fromCharCode(0x0f);
+    const vals = rows.map(r => (r.val !== '' && r.val !== undefined) ? fmt(r.val) : fmt(r.nom || 0));
+    const faTag = k1053 ? `#${k1053}` : '';
+    const measLine = vals.map((v, i) =>
+      i === 0
+        ? `${v}${DC4}0${DC4}${k0004}${DC4}${DC4}${faTag}`
+        : `${v}${DC4}0`
+    ).join(SI) + DC4 + '0';
+    tokens.push(measLine);
 
     if (k0007) tokens.push(`K0007/0 ${k0007}`);
     tokens.push(`K0004/0 ${k0004}`);
     if (k0008) tokens.push(`K0008/0 ${k0008}`);
+    tokens.push(`K0009/0 `);
 
     return document.getElementById('outFormat').value === 'singleline'
       ? tokens.join(' ')
@@ -701,7 +704,12 @@
 
   function updatePreview() {
     document.getElementById('itemCountBadge').textContent = `${rows.length} ${currentLang === 'de' ? 'Merkmale' : (currentLang === 'en' ? 'items' : 'tétel')}`;
-    document.getElementById('dfqPreview').textContent = buildDfqText() || '// Húzz be egy fájlt vagy adj hozzá sort...';
+    const raw = buildDfqText();
+    // Az előnézetben láthatóvá tesszük a DC4 és SI karaktereket!
+    const visible = raw
+      .replace(/\x14/g, '[DC4]')
+      .replace(/\x0f/g, '[SI]');
+    document.getElementById('dfqPreview').textContent = visible || '// Húzz be egy fájlt vagy adj hozzá sort...';
   }
 
   function renderTable() {
@@ -797,7 +805,6 @@
     renderTable();
   }
 
-  // DFQ / DFD / TXT beolvasás
   function parseDfqText(text) {
     const clean = text.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ');
     const countMatch = clean.match(/K0100\s+(\d+)/);
@@ -847,8 +854,6 @@
         const c = await page.getTextContent();
         text += c.items.map(it => it.str).join(' ') + '\n';
       }
-      // Egyszerű CASQ-it / Zeiss méretkiolvasás PDF-ből
-      const lines = text.split('\n');
       const pm = text.match(/(?:Artikelnummer|Part No\.?|SPC-Prüfplan)\s*:?\s*(\d{5,10})/i);
       if (pm) document.getElementById('k1001').value = pm[1];
       const matches = [...text.matchAll(/(\d{1,4})\s+([A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű.,\s+-]{2,28}?)\s+(-?\d+[.,]\d{2,4})\s+(-?\d+[.,]\d{2,4})\s*\/\s*(-?\d+[.,]\d{2,4})/g)];
@@ -879,7 +884,6 @@
     }
   }
 
-  // Események
   const dz = document.getElementById('dropzone');
   const fi = document.getElementById('fileInput');
   dz.addEventListener('click', () => fi.click());
