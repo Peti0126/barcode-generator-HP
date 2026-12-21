@@ -385,7 +385,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP DFQ Generator 2026 <span class="badge">v2 • DC4 / SI • BabtecQ Ready</span></h1>
+      <h1>HP DFQ Generator 2026 <span class="badge">v3 • DC4 / SI • BabtecQ Ready</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Szükséges fejléc K-mezők & tételek • 3. Valódi DC4/SI .DFQ generálás</div>
     </div>
     <div class="header-right">
@@ -407,8 +407,8 @@
   <div class="controls">
     <div class="control-group">
       <span style="font-size:0.8rem; color:var(--muted); font-weight:700;" data-i18n="lblProfile">Sablon:</span>
-      <button type="button" class="profile-pill active" data-profile="zeiss">Zeiss O-Inspect (OI543)</button>
-      <button type="button" class="profile-pill" data-profile="ventil">Ventilelement (PROM)</button>
+      <button type="button" class="profile-pill active" data-profile="ventil">Ventilelement (Tiszta)</button>
+      <button type="button" class="profile-pill" data-profile="zeiss">Zeiss O-Inspect (OI543)</button>
       <button type="button" class="profile-pill" data-profile="werth">Werth VideoCheck-IP</button>
     </div>
     <div class="control-group">
@@ -428,16 +428,16 @@
       <span style="font-size:0.78rem; color:var(--muted);" id="itemCountBadge">0 tétel</span>
     </div>
     <div class="k-grid">
-      <div class="field"><label>K1001 — Cikkszám (Part No.)</label><input type="text" id="k1001" placeholder="30004341" /></div>
-      <div class="field"><label>K1002 — Megnevezés (Part Name)</label><input type="text" id="k1002" placeholder="N2T2 / Ventilelement" /></div>
-      <div class="field"><label>K1003 — Program / Alkatrész</label><input type="text" id="k1003" placeholder="Krake_R_ Program1" /></div>
-      <div class="field"><label>K1053 — Gyártási rendelés (FA)</label><input type="text" id="k1053" placeholder="1120602 / FA138" /></div>
-      <div class="field"><label>K1081 / K1082 — Gép / Részleg</label><input type="text" id="k1081" placeholder="PROM / Werth VideoCheck-IP" /></div>
-      <div class="field"><label>K1202 — Mérőeszköz kód</label><input type="text" id="k1202" placeholder="OI543 / M9580" /></div>
-      <div class="field"><label>K1802 — Vizsgálat típusa</label><input type="text" id="k1802" placeholder="Serie" /></div>
-      <div class="field"><label>K2415 — Gyártóhely / Részleg</label><input type="text" id="k2415" placeholder="PSM-ST" /></div>
-      <div class="field"><label>K0008/0 — Kezelő ID</label><input type="text" id="k0008" placeholder="5228" /></div>
-      <div class="field"><label>K0007/0 — Fészek (Nest)</label><input type="text" id="k0007" placeholder="1" /></div>
+      <div class="field"><label>K1001 — Cikkszám (Part No.)</label><input type="text" id="k1001" /></div>
+      <div class="field"><label>K1002 — Megnevezés (Part Name)</label><input type="text" id="k1002" /></div>
+      <div class="field"><label>K1003 — Program / Alkatrész</label><input type="text" id="k1003" /></div>
+      <div class="field"><label>K1053 — Gyártási rendelés (FA)</label><input type="text" id="k1053" /></div>
+      <div class="field"><label>K1081 / K1082 — Gép / Részleg</label><input type="text" id="k1081" /></div>
+      <div class="field"><label>K1202 — Mérőeszköz kód</label><input type="text" id="k1202" /></div>
+      <div class="field"><label>K1802 — Vizsgálat típusa</label><input type="text" id="k1802" /></div>
+      <div class="field"><label>K2415 — Gyártóhely / Részleg</label><input type="text" id="k2415" /></div>
+      <div class="field"><label>K0008/0 — Kezelő ID</label><input type="text" id="k0008" /></div>
+      <div class="field"><label>K0007/0 — Fészek (Nest)</label><input type="text" id="k0007" /></div>
       <div class="field"><label>K0004/0 — Dátum / Idő</label><input type="text" id="k0004" /></div>
       <div class="field"><label>Tizedesjegyek (K2022)</label><input type="number" id="k2022" value="3" min="1" max="7" /></div>
     </div>
@@ -541,13 +541,35 @@
   };
 
   let currentLang = localStorage.getItem('hp_dfq_lang') || 'hu';
-  let activeProfile = 'zeiss';
+  let activeProfile = localStorage.getItem('hp_dfq_profile_v4') || 'ventil';
   let rows = [];
   let draggedId = null;
 
+  const DEFAULT_HEADER = {
+    k1001: '30004341',
+    k1002: 'N2T2',
+    k1003: '',
+    k1053: '1120602',
+    k1081: 'PROM',
+    k1202: 'OI543',
+    k1802: 'Serie',
+    k2415: 'PSM-ST',
+    k0008: '5228',
+    k0007: '1',
+    k2022: '3',
+    outFormat: 'singleline'
+  };
+
+  const DEFAULT_ROWS = [
+    { id: 'd1', k2002: '395', k2003: 'Tolóm.táv.', nom: '0.250', usg: '0.200', osg: '0.300', k2120: '1', unit: 'mm', val: '0.250' },
+    { id: 'd2', k2002: '396', k2003: 'Tolóm.táv.', nom: '0.250', usg: '0.200', osg: '0.300', k2120: '1', unit: 'mm', val: '0.250' },
+    { id: 'd3', k2002: '400', k2003: 'Merőleges helyzet', nom: '0.000', usg: '0.000', osg: '0.200', k2120: '2', unit: 'mm', val: '0.000' },
+    { id: 'd4', k2002: '401', k2003: 'Merőleges helyzet', nom: '0.000', usg: '0.000', osg: '0.200', k2120: '2', unit: 'mm', val: '0.000' }
+  ];
+
   const PROFILES = {
-    zeiss:  { k1081: 'PROM', k1202: 'OI543', k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 4, outFormat: 'multiline' },
     ventil: { k1081: 'PROM', k1202: '',      k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 3, outFormat: 'singleline' },
+    zeiss:  { k1081: 'PROM', k1202: 'OI543', k1802: 'Serie', k2415: 'PSM-ST', k0008: '5228', k2022: 4, outFormat: 'multiline' },
     werth:  { k1081: 'Werth VideoCheck-IP', k1202: 'M9580', k1802: 'Serie', k2415: 'PSM-HU', k0008: '', k2022: 3, outFormat: 'singleline' }
   };
 
@@ -584,6 +606,41 @@
     window._t = setTimeout(() => el.classList.remove('show'), 1800);
   }
 
+  const headerIds = ['k1001','k1002','k1003','k1053','k1081','k1202','k1802','k2415','k0008','k0007','k0004','k2022','outFormat'];
+
+  function saveHeader() {
+    const obj = {};
+    headerIds.forEach(id => obj[id] = document.getElementById(id).value);
+    localStorage.setItem('hp_dfq_header_v4', JSON.stringify(obj));
+    localStorage.setItem('hp_dfq_profile_v4', activeProfile);
+  }
+
+  function saveRows() {
+    localStorage.setItem('hp_dfq_rows_v4', JSON.stringify(rows));
+  }
+
+  function loadState() {
+    try {
+      const savedH = JSON.parse(localStorage.getItem('hp_dfq_header_v4') || '{}');
+      headerIds.forEach(id => {
+        if (savedH[id] !== undefined) document.getElementById(id).value = savedH[id];
+        else if (DEFAULT_HEADER[id] !== undefined) document.getElementById(id).value = DEFAULT_HEADER[id];
+      });
+    } catch (e) {}
+    if (!document.getElementById('k0004').value) {
+      document.getElementById('k0004').value = nowQdasTimestamp();
+    }
+
+    try {
+      const savedR = JSON.parse(localStorage.getItem('hp_dfq_rows_v4') || 'null');
+      rows = (Array.isArray(savedR) && savedR.length) ? savedR : DEFAULT_ROWS.map(r => ({ ...r }));
+    } catch (e) {
+      rows = DEFAULT_ROWS.map(r => ({ ...r }));
+    }
+
+    document.querySelectorAll('.profile-pill').forEach(b => b.classList.toggle('active', b.dataset.profile === activeProfile));
+  }
+
   function applyProfile(name) {
     activeProfile = name;
     const p = PROFILES[name];
@@ -601,28 +658,9 @@
     showToast(t('toastProfile', { p: name.toUpperCase() }));
   }
 
-  const headerIds = ['k1001','k1002','k1003','k1053','k1081','k1202','k1802','k2415','k0008','k0007','k0004','k2022','outFormat'];
-
-  function saveHeader() {
-    const obj = {};
-    headerIds.forEach(id => obj[id] = document.getElementById(id).value);
-    localStorage.setItem('hp_dfq_header_v3', JSON.stringify(obj));
-  }
-
-  function loadHeader() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('hp_dfq_header_v3') || '{}');
-      headerIds.forEach(id => {
-        if (saved[id] !== undefined) document.getElementById(id).value = saved[id];
-      });
-    } catch (e) {}
-    if (!document.getElementById('k0004').value) {
-      document.getElementById('k0004').value = nowQdasTimestamp();
-    }
-  }
-
   function buildDfqText() {
     if (!rows.length) return '';
+    const isVentil = activeProfile === 'ventil';
     const dec = Math.max(1, Math.min(7, Number(document.getElementById('k2022').value) || 3));
     const fmt = (v, d = dec) => {
       const n = parseFloat(String(v).replace(',', '.'));
@@ -645,7 +683,7 @@
     tokens.push(`K0100 ${rows.length}`);
     if (k1001) tokens.push(`K1001 ${k1001}`);
     if (k1002) tokens.push(`K1002 ${k1002}`);
-    if (k1003) tokens.push(`K1003 ${k1003}`);
+    if (!isVentil && k1003) tokens.push(`K1003 ${k1003}`);
     tokens.push(`K1004 `);
     if (k1053) tokens.push(`K1053 ${k1053}`);
     if (activeProfile === 'werth') {
@@ -653,20 +691,21 @@
     } else {
       if (k1081) tokens.push(`K1081 ${k1081}`);
     }
-    if (k1202) tokens.push(`K1202 ${k1202}`);
+    if (!isVentil && k1202) tokens.push(`K1202 ${k1202}`);
     tokens.push(`K1301 1`);
     if (k1802) tokens.push(`K1802 ${k1802}`);
     tokens.push(`K1900 `);
 
-    // Működő Ventilelement / BabtecQ fejléc K-mezők
+    // Ventilelement / BabtecQ tiszta fejléc K-mezők
     tokens.push(`K2004/0 0`);
     tokens.push(`K2005/0 4`);
     tokens.push(`K2006/0 0`);
     tokens.push(`K2008/0 0`);
     tokens.push(`K2011/0 1`);
-    tokens.push(`K2022/0 ${dec}`);
+    if (!isVentil) tokens.push(`K2022/0 ${dec}`);
     tokens.push(`K2404/0 0.0001`);
     if (k2415) tokens.push(`K2415 ${k2415}`);
+    tokens.push(`K2900/0 `);
     tokens.push(`K8500/0 5`);
     tokens.push(`K8501/0 0`);
 
@@ -678,7 +717,7 @@
 
       tokens.push(`K2001/${n} ${n}`);
       tokens.push(`K2002/${n} ${r.k2002 || n}`);
-      if (r.k2003) tokens.push(`K2003/${n} ${r.k2003}`);
+      if (!isVentil && r.k2003) tokens.push(`K2003/${n} ${r.k2003}`);
       tokens.push(`K2009/${n} 200`);
       tokens.push(`K2022/${n} ${dec}`);
       tokens.push(`K2080/${n} 0`);
@@ -704,7 +743,7 @@
     ).join(SI);
     tokens.push(measLine);
 
-    if (k0007) tokens.push(`K0007/0 ${k0007}`);
+    if (!isVentil && k0007) tokens.push(`K0007/0 ${k0007}`);
     tokens.push(`K0004/0 ${k0004}`);
     if (k0008) tokens.push(`K0008/0 ${k0008}`);
     tokens.push(`K0009/0 `);
@@ -762,6 +801,7 @@
         </tr>
       `;
     }).join('');
+    saveRows();
     updatePreview();
   }
 
@@ -769,6 +809,7 @@
     const r = rows.find(x => x.id === id);
     if (!r) return;
     r[field] = val;
+    saveRows();
     updatePreview();
   }
 
@@ -846,7 +887,7 @@
       const osg = getK(`K2111/${i}`);
       const k2120 = getK(`K2120/${i}`) || '1';
       const unit = getK(`K2142/${i}`) || 'mm';
-      newRows.push({ id: genId(), k2002, k2003, nom, usg, osg, k2120, unit, val: '' });
+      newRows.push({ id: genId(), k2002, k2003, nom, usg, osg, k2120, unit, val: nom || '0.000' });
     }
     if (newRows.length) rows = newRows;
     saveHeader();
@@ -883,14 +924,13 @@
           osg: osg.toFixed(3),
           k2120: (nom === 0 && usg === 0) ? '2' : '1',
           unit: 'mm',
-          val: ''
+          val: nom.toFixed(3)
         };
       });
       saveHeader();
       renderTable();
       showToast(t('toastLoaded', { n: rows.length }));
     } else {
-      // Windows-1252 dekódolás, hogy a magyar/német ékezetek ne sérüljenek!
       const buf = await file.arrayBuffer();
       const txt = new TextDecoder('windows-1252').decode(buf);
       parseDfqText(txt);
@@ -914,7 +954,7 @@
   headerIds.forEach(id => document.getElementById(id).addEventListener('input', () => { saveHeader(); updatePreview(); }));
 
   document.getElementById('btnAddRow').addEventListener('click', () => {
-    rows.push({ id: genId(), k2002: String((rows.length + 1) * 10), k2003: '', nom: '0.000', usg: '-0.100', osg: '0.100', k2120: '1', unit: 'mm', val: '' });
+    rows.push({ id: genId(), k2002: String((rows.length + 1) * 10), k2003: '', nom: '0.000', usg: '-0.100', osg: '0.100', k2120: '1', unit: 'mm', val: '0.000' });
     renderTable();
   });
 
@@ -937,7 +977,7 @@
     showToast(t('toastDownloaded'));
   });
 
-  loadHeader();
+  loadState();
   applyLang(currentLang);
   renderTable();
 </script>
