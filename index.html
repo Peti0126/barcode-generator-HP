@@ -258,7 +258,6 @@
     .w-xs { width: 52px; text-align: center; }
     .w-sm { width: 72px; text-align: center; font-family: Consolas, monospace; }
     .w-num { width: 92px; text-align: right; font-family: Consolas, monospace; }
-    .w-name { width: 220px; font-weight: 600; }
 
     .status-ok { display: inline-block; background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; }
     .status-nok { display: inline-block; background: var(--rose-soft); color: var(--rose); font-weight: 700; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; }
@@ -281,8 +280,7 @@
       font-size: 0.78rem;
       max-height: 360px;
       overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+      white-space: pre;
     }
 
     footer.site-footer {
@@ -319,7 +317,7 @@
 <div class="container">
   <header>
     <div class="brand-block">
-      <h1>HP DFQ Generator 2026 <span class="badge">v5 • Ventilelement 1:1</span></h1>
+      <h1>HP DFQ Generator 2026 <span class="badge">v6 • Többsoros Ventilelement</span></h1>
       <div class="subtitle" data-i18n="subtitle">1. DFQ / PDF / TXT behúzása • 2. Ventilelement K-mezők & tételek • 3. Valódi DC4/SI .DFQ letöltés</div>
     </div>
     <div class="header-right">
@@ -335,7 +333,7 @@
   <div class="dropzone" id="dropzone">
     <input type="file" id="fileInput" accept=".dfq,.dfd,.pdf,.txt" hidden />
     <div class="dz-title" data-i18n="dzTitle">Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt</div>
-    <div class="dz-sub" data-i18n="dzSub">Alapértelmezett: pontos Ventilelement_106694 struktúra (valódi DC4 / SI + #001121751 + K0009/0)</div>
+    <div class="dz-sub" data-i18n="dzSub">Alapértelmezett: pontos Ventilelement_106694 K-mezők többsoros elrendezésben (valódi DC4 / SI + #001121751 + K0009/0)</div>
   </div>
 
   <div class="controls">
@@ -346,8 +344,8 @@
     </div>
     <div class="control-group">
       <select id="outFormat" class="cell-input" style="padding:7px 10px; font-weight:600;">
-        <option value="singleline" data-i18n="fmtSingle">Egysoros (Ventilelement szabvány)</option>
         <option value="multiline" data-i18n="fmtMulti">Többsoros (.DFQ soronként)</option>
+        <option value="singleline" data-i18n="fmtSingle">Egysoros (szóközös .DFQ)</option>
       </select>
       <button type="button" class="btn secondary" id="btnAddRow" data-i18n="btnAddRow">+ Új sor</button>
       <button type="button" class="btn secondary" id="btnResetDefaults" data-i18n="btnReset">Minta visszaállítása</button>
@@ -415,10 +413,10 @@
       subtitle: '1. DFQ / PDF / TXT behúzása • 2. Ventilelement K-mezők & tételek • 3. Valódi DC4/SI .DFQ letöltés',
       devCredit: 'Fejlesztő: Horváth Péter © 2026',
       dzTitle: 'Kattints ide vagy húzd be a .DFQ, .TXT vagy .PDF mérési fájlt',
-      dzSub: 'Alapértelmezett: pontos Ventilelement_106694 struktúra (valódi DC4 / SI + #001121751 + K0009/0)',
+      dzSub: 'Alapértelmezett: pontos Ventilelement_106694 K-mezők többsoros elrendezésben (valódi DC4 / SI + #001121751 + K0009/0)',
       lblProfile: 'Sablon:',
-      fmtSingle: 'Egysoros (Ventilelement szabvány)',
       fmtMulti: 'Többsoros (.DFQ soronként)',
+      fmtSingle: 'Egysoros (szóközös .DFQ)',
       btnAddRow: '+ Új sor',
       btnReset: 'Minta visszaállítása',
       btnDownload: '⬇️ .DFQ letöltése',
@@ -435,10 +433,10 @@
       subtitle: '1. DFQ / PDF / TXT einlesen • 2. Ventilelement K-Felder & Merkmale • 3. Echte DC4/SI .DFQ herunterladen',
       devCredit: 'Entwickler: Péter Horváth © 2026',
       dzTitle: 'Hier klicken oder .DFQ, .TXT oder .PDF Messdatei hineinziehen',
-      dzSub: 'Standard: exakte Ventilelement_106694 Struktur (echte DC4 / SI + #001121751 + K0009/0)',
+      dzSub: 'Standard: exakte Ventilelement_106694 K-Felder mehrzeilig (echte DC4 / SI + #001121751 + K0009/0)',
       lblProfile: 'Vorlage:',
-      fmtSingle: 'Einzeilig (Ventilelement Standard)',
       fmtMulti: 'Mehrzeilig (.DFQ pro Zeile)',
+      fmtSingle: 'Einzeilig (Leerzeichen .DFQ)',
       btnAddRow: '+ Neue Zeile',
       btnReset: 'Vorlage zurücksetzen',
       btnDownload: '⬇️ .DFQ herunterladen',
@@ -455,10 +453,10 @@
       subtitle: '1. Drop DFQ / PDF / TXT • 2. Ventilelement K-Fields • 3. Real DC4/SI .DFQ Download',
       devCredit: 'Developer: Péter Horváth © 2026',
       dzTitle: 'Click here or drag & drop a .DFQ, .TXT, or .PDF file',
-      dzSub: 'Default: exact Ventilelement_106694 structure (real DC4 / SI + #001121751 + K0009/0)',
+      dzSub: 'Default: exact Ventilelement_106694 K-fields multi-line (real DC4 / SI + #001121751 + K0009/0)',
       lblProfile: 'Template:',
-      fmtSingle: 'Single-line (Ventilelement standard)',
       fmtMulti: 'Multi-line (.DFQ per line)',
+      fmtSingle: 'Single-line (space-separated .DFQ)',
       btnAddRow: '+ Add Row',
       btnReset: 'Reset Sample',
       btnDownload: '⬇️ Download .DFQ',
@@ -474,7 +472,7 @@
   };
 
   let currentLang = localStorage.getItem('hp_dfq_lang') || 'hu';
-  let activeProfile = localStorage.getItem('hp_dfq_profile_v6') || 'ventil';
+  let activeProfile = localStorage.getItem('hp_dfq_profile_v7') || 'ventil';
   let rows = [];
   let draggedId = null;
 
@@ -489,7 +487,7 @@
     k0004: '04.12.2026/09:05:23',
     faCharge: '001121751',
     k2022: '3',
-    outFormat: 'singleline'
+    outFormat: 'multiline'
   };
 
   const DEFAULT_ROWS = [
@@ -512,8 +510,8 @@
   ];
 
   const PROFILES = {
-    ventil: { outFormat: 'singleline', k2022: 3 },
-    zeiss:  { outFormat: 'multiline',  k2022: 4 }
+    ventil: { outFormat: 'multiline', k2022: 3 },
+    zeiss:  { outFormat: 'multiline', k2022: 4 }
   };
 
   const headerIds = ['k1001','k1002','k1053','k1081','k1802','k2415','k0008','k0004','faCharge','k2022','outFormat'];
@@ -546,17 +544,17 @@
   function saveHeader() {
     const obj = {};
     headerIds.forEach(id => obj[id] = document.getElementById(id).value);
-    localStorage.setItem('hp_dfq_header_v6', JSON.stringify(obj));
-    localStorage.setItem('hp_dfq_profile_v6', activeProfile);
+    localStorage.setItem('hp_dfq_header_v7', JSON.stringify(obj));
+    localStorage.setItem('hp_dfq_profile_v7', activeProfile);
   }
 
   function saveRows() {
-    localStorage.setItem('hp_dfq_rows_v6', JSON.stringify(rows));
+    localStorage.setItem('hp_dfq_rows_v7', JSON.stringify(rows));
   }
 
   function loadState() {
     try {
-      const savedH = JSON.parse(localStorage.getItem('hp_dfq_header_v6') || '{}');
+      const savedH = JSON.parse(localStorage.getItem('hp_dfq_header_v7') || '{}');
       headerIds.forEach(id => {
         if (savedH[id] !== undefined) document.getElementById(id).value = savedH[id];
         else if (DEFAULT_HEADER[id] !== undefined) document.getElementById(id).value = DEFAULT_HEADER[id];
@@ -564,7 +562,7 @@
     } catch (e) {}
 
     try {
-      const savedR = JSON.parse(localStorage.getItem('hp_dfq_rows_v6') || 'null');
+      const savedR = JSON.parse(localStorage.getItem('hp_dfq_rows_v7') || 'null');
       rows = (Array.isArray(savedR) && savedR.length) ? savedR : DEFAULT_ROWS.map(r => ({ ...r }));
     } catch (e) {
       rows = DEFAULT_ROWS.map(r => ({ ...r }));
